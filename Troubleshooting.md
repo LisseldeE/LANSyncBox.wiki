@@ -1,0 +1,151 @@
+# 疑难排查
+
+本页按「症状 → 可能原因 → 处理步骤」给出排障流程。涉及的概念解释（如主机离线、多端并发、删除同步）见[常见问题 FAQ](FAQ)，此处不重复。
+
+## 一、两端无法发现对方 / 加入房间失败
+
+**可能原因**：不在同一局域网；多级路由器、AP 隔离限制；防火墙拦截；手动指定 IP 不准确。
+
+**处理步骤**：
+1. 确认两端连接在同一路由器 / 同一局域网，可互相 ping 通；
+2. 检查防火墙已放行本程序通信（首次运行弹窗请选择允许）；
+3. 若仍失败，尝试手动指定对方 IP 加入；
+4. 仍失败，确认两端为同一版本（见下「加入被拒」）。
+
+## 二、加入房间被拒绝
+
+**可能原因**：同步逻辑版本号不匹配；房间密码错误。
+
+**处理步骤**：
+1. 将所有设备升级到同一最新版本；
+2. 确认输入的房间密码正确（密码区分大小写）；
+3. 若为标准版 / Pro 混用，注意两版无法互通，需统一版本。
+
+## 三、同步没有更新
+
+**症状**：一端新增 / 修改 / 删除文件，另一端没有变化。
+
+**可能原因**：文件未放入同步目录；主机离线（标准版无法同步）；设备未加入同一房间；对端同步逻辑版本不一致。
+
+**处理步骤**：
+1. 确认文件位于同步列表中；
+2. 确认主机在线（标准版依赖主机转发；Pro 主机离线时已有设备间仍可同步）；
+3. 确认所有设备在同一房间、同一版本；
+4. 等待数秒后再次查看（实时事件 + 周期对账，一般数秒内收敛）。
+
+## 四、粘贴没有反应 / 投递失败
+
+**症状**：在一端复制后，另一端无法粘贴或未收到投递。
+
+**可能原因**：接收端离线；不在同一房间；投递尚未完成；投递被接收端主动取消。
+
+**处理步骤**：
+1. 确认接收端在线、与发送端在同一房间；
+2. 文本内容会写入各端系统剪贴板，直接在目标设备任意位置粘贴（Ctrl+V）；
+3. 图片 / 文件走胶囊栏投递：Windows 端可在目标位置 Ctrl+V 接收，Linux 端点击胶囊栏「接收」并选择保存位置；
+4. 若显示「已取消」，为接收端主动取消的正常行为，并非网络故障。
+
+## 五、主机离线
+
+**症状**：房间管理相关操作异常，或同步停止。
+
+**可能原因**：主机退出 / 断网。
+
+**处理步骤**：
+1. 标准版：数据经主机转发，主机离线期间无法继续同步，主机离线断开房间将作废。
+2. Pro：连接端进入静默待机，每 10 秒自动回探主机；期间保持主机最后下发的权限，已连接设备间的数据面直连不受影响，无需处理。
+
+## 六、已删除文件在其他设备复活
+
+**可能原因**：旧版本对账拉取（旧版缺陷）；正常对账过程中的时间窗口。
+
+**处理步骤**：
+1. 请先确保程序为最新版本；
+2. 重新删除该文件，删除会通过墓碑裁决传播到其它设备；
+3. 若仍反复出现，记录两端日志反馈至 [Issues](https://github.com/LisseldeE/LANSyncBox/issues)。
+
+## 七、缓存被清空后文件不见了
+
+**可能原因**：缓存即各房间的同步目录，「清空」会删除该目录及其中文件。
+
+**处理步骤**：
+1. 清空操作不可撤销，且清空后该房间文件需重新同步获取；
+2. 若清空后发现文件丢失，请让其它同房间设备在线触发重新同步；
+3. 重要文件建议另存备份，避免依赖单一节点。
+
+---
+
+# Troubleshooting (English)
+
+This page walks through problems as "symptom → possible causes → steps". Conceptual explanations (host offline, concurrent edits, deletion sync) live in the [FAQ](FAQ) and are not repeated here.
+
+## 1. Two Devices Cannot Find Each Other / Join Fails
+
+**Possible causes**: not on the same LAN; multi-level routers or AP isolation; firewall blocking; inaccurate manual IP.
+
+**Steps**:
+1. Confirm both devices are on the same router / same LAN and can ping each other;
+2. Check that the firewall allows the program's traffic (choose Allow if prompted on first run);
+3. If it still fails, try joining with the peer's IP manually;
+4. If it still fails, confirm both ends run the same version (see "Join Rejected" below).
+
+## 2. Join Rejected
+
+**Possible causes**: sync logic version mismatch; wrong room password.
+
+**Steps**:
+1. Upgrade all devices to the same latest version;
+2. Verify the room password is correct (case-sensitive);
+3. Note that Standard and Pro cannot interoperate in one room — use the same edition.
+
+## 3. Sync Is Not Updating
+
+**Symptom**: files added / modified / deleted on one end do not show up on the other.
+
+**Possible causes**: files not in the sync folder; host offline (Standard cannot sync); devices not in the same room; sync logic version mismatch.
+
+**Steps**:
+1. Confirm files are in the sync list;
+2. Confirm the host is online (Standard relies on the host; Pro can still sync between existing devices with the host offline);
+3. Confirm all devices are in the same room and on the same version;
+4. Wait a few seconds and check again (real-time events plus periodic reconciliation usually converge within seconds).
+
+## 4. Pasting Does Nothing / Delivery Fails
+
+**Symptom**: after copying on one device, the other cannot paste or receives nothing.
+
+**Possible causes**: receiver offline; not in the same room; delivery not finished; delivery cancelled by the receiver.
+
+**Steps**:
+1. Confirm the receiver is online and in the same room;
+2. Text is written to each device's system clipboard — paste (Ctrl+V) anywhere on the target device;
+3. Images / files go through the capsule bar: on Windows press Ctrl+V at the destination; on Linux click "Receive" in the capsule bar and choose a save location;
+4. "Cancelled" is a normal result of the receiver cancelling, not a network failure.
+
+## 5. Host Offline
+
+**Symptom**: room-management operations fail, or syncing stops.
+
+**Possible causes**: host exited or lost network.
+
+**Steps**:
+1. Standard: data flows through the host, so syncing cannot continue until the host is online; if the host is offline, the room is invalidated.
+2. Pro: connected ends enter silent standby and probe the host every 10 seconds; they keep the permission last issued by the host, and direct data-plane links between connected devices stay unaffected — no action needed.
+
+## 6. A Deleted File Resurrects on Other Devices
+
+**Possible causes**: stale versions pulling it back (old defect); a normal reconciliation time window.
+
+**Steps**:
+1. Confirm the program is the latest version first;
+2. Delete the file again; the deletion propagates via tombstone arbitration;
+3. If it keeps happening, capture logs from both ends and report at [Issues](https://github.com/LisseldeE/LANSyncBox/issues).
+
+## 7. Files Missing After Clearing the Cache
+
+**Possible causes**: "cache" is the per-room sync folder; clearing deletes the folder and its files.
+
+**Steps**:
+1. Clearing is irreversible, and the room's files must be re-synced afterwards;
+2. If files are missing, bring another device in the same room online to trigger re-sync;
+3. Keep backups of important files rather than relying on a single node.
