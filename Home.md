@@ -46,7 +46,6 @@
 | [架构说明](Architecture) | 管理面与数据面的双平面设计 |
 | [同步逻辑](Sync-Logic) | 冲突仲裁、版本化拉取槽、字节裁决、删除墓碑与对账兜底 |
 | [协议文档](Protocol) | 控制帧与文件传输帧定义 |
-| [构建与测试](Build-Test) | 打包发布流程与回归测试套件 |
 
 ## 高频问题
 
@@ -120,7 +119,6 @@ Note: the two editions use completely different room-verification logic and **ca
 | [Architecture](Architecture) | Dual-plane design: management plane and data plane |
 | [Sync Logic](Sync-Logic) | Conflict arbitration, versioned pull slots, byte arbitration, tombstones, and reconcile fallback |
 | [Protocol](Protocol) | Control frames and file-transfer frame definitions |
-| [Build & Test](Build-Test) | Packaging pipeline and regression test suite |
 
 ## Frequently Asked Questions
 
