@@ -13,7 +13,7 @@
 - **Pro**：采用去中心化端到端直连（mesh），文件数据不经主机转发；在同步之上提供投递、收集模式与权限管理。主机离线仅影响房间管理，设备间数据面直连不受影响。
 
 | 功能 | 标准版 | Pro |
-| --- | --- | --- |
+| --- | :---: | :---: |
 | 基础目录双向同步 | ✓ | ✓ |
 | 实时增量 · 断点续传 | ✓ | ✓ |
 | 端到端去中心化直连 | — | ✓ |
@@ -87,7 +87,7 @@ This repository contains two editions: **Standard** and **Pro (enhanced)**. The 
 - **Pro**: decentralized end-to-end direct connections (mesh) — file data never goes through the host; on top of syncing it provides delivery, collection mode, and permission control. A host outage only affects room management; direct data-plane links between devices are unaffected.
 
 | Feature | Standard | Pro |
-| --- | --- | --- |
+| --- | :---: | :---: |
 | Basic two-way folder sync | ✓ | ✓ |
 | Real-time incremental · resume | ✓ | ✓ |
 | End-to-end direct connection | — | ✓ |
