@@ -56,14 +56,21 @@
 ### 主机职责（仅管理）
 
 - 房间发现与加入引导（HOST_INFO 重定向、MESH_PEER_LIST/JOIN/LEAVE）；
-- 剪贴板文本广播；
 - 权限（PERM_UPDATE）与模式（MODE_SWITCH）下发；
 - 公告与版本检查。
 
 ### 数据面（mesh 直连）
 
-- 文件/图片投递：会话元数据经主机转发，**文件数据设备间端到端 TCP 直连**；
+- 文件/图片投递：投递通知沿 mesh 直连广播（`CLIPBOARD_NOTIFY_SIGNAL` 0x28，不经主机），**文件数据设备间端到端 TCP 直连**；
+- 文本投递：沿 mesh 直连广播（`CLIPBOARD_TEXT_SIGNAL` 0x2C），不经主机中继；主机离线时仍可发出；
 - 同步数据：端间直连交换状态，差异文件端到端拉取（断点续传）。
+
+### 端列表与对端发现（1.1）
+
+- **端列表由各端自维护、脱离主机**：每端仅维护「当前活跃直连快照」（连接建立进表、断开出表），不再依赖主机下发的成员清单；主机仅是清单置顶的一条特权条目；
+- **去中心化对端发现**：端间在建连 gossip 中互换对端清单（`MESH_PEER_LIST` 0x25），并以 UDP 应答扩展（`ROOM_PEER_QUERY` 0x2D / `ROOM_PEER_LIST` 0x2E）定向取回清单，主机不参与对端发现；
+- **网状准入校验**：mesh 握手 `END_INFO` 携带房间号 `room_code` 与准入凭据 `auth`（`sha256(房间号:sha256(密码))`，无密码房为空串）；房间号或凭据不符即静默关闭、不注册、不发断开事件。凭据取房间密码而非主机下发 token——后一种会让主机离线时新链路全部失效，等于收回去中心化；
+- **房间密码为房间属性**：与主机无关，创建与加入成功均记录；仅内存持有 SHA256 摘要，不存明文、不写 `config.json`，重启后失忆需连存活主机服务重新校验。
 
 ### 主机离线
 
@@ -78,20 +85,22 @@
 
 ## 三、两版共同的管理机制
 
-以下机制两版均存在且行为一致（均为主机中心）：
+以下机制两版均存在且以主机为中心：
 
 | 功能 | 说明 |
 | --- | --- |
 | 加入房间 | HOST_INFO 重定向到真主机，连接端只连接主机 |
 | 成员引导 | 主机下发 MESH_PEER_LIST / JOIN / LEAVE |
-| 剪贴板文本 | 经主机广播，写入各端系统剪贴板 |
 | 权限 / 模式 | 主机下发 PERM_UPDATE / MODE_SWITCH |
 | 公告 / 版本 | 主机或外网拉取 |
+
+剪贴板文本投递按版本分流，两版不再一致：标准版由主机中继（`CLIPBOARD_DATA`）；Pro 版沿 mesh 直连广播（`CLIPBOARD_TEXT_SIGNAL` 0x2C），不经主机。
 
 ## 四、配置与持久化
 
 - `config.json`：界面风格、暗色模式、语言等（自动保存）；
 - 房间权限：`UserConfig.get_room_perm / set_room_perm` 按房间持久化权限档位；
+- 房间密码：仅内存持有 SHA256 摘要（`UserConfig.set_room_password / verify_room_password`），不写 `config.json`；
 - 同步状态：`FileStateStore` 负责状态存储与对账（见[同步逻辑](Sync-Logic)）。
 
 ## 五、设计取舍
@@ -172,14 +181,21 @@ This page is for developers and describes the overall architecture and key desig
 ### Host Responsibilities (Management Only)
 
 - Room discovery and join guidance (HOST_INFO redirect, MESH_PEER_LIST/JOIN/LEAVE);
-- Clipboard text broadcast;
 - Permission (PERM_UPDATE) and mode (MODE_SWITCH) issuance;
 - Announcements and version checks.
 
 ### Data Plane (Mesh Direct)
 
-- File/image delivery: session metadata via host, **file data end-to-end TCP between devices**;
+- File/image delivery: the notify is broadcast directly over the mesh (`CLIPBOARD_NOTIFY_SIGNAL` 0x28, not via the host), while **file data goes end-to-end TCP between devices**;
+- Text delivery: broadcast directly over the mesh (`CLIPBOARD_TEXT_SIGNAL` 0x2C), never relayed by the host; it still goes out while the host is offline;
 - Sync data: direct state exchange between ends; diff files pulled end-to-end (resumable).
+
+### Peer List & Peer Discovery (1.1)
+
+- **The peer list is self-maintained by each end, decoupled from the host**: each end keeps only a "currently active direct-link snapshot" (a connection enters the table when established and leaves when dropped) and no longer relies on a host-issued member list; the host is merely a privileged entry pinned at the top of the list;
+- **Decentralized peer discovery**: ends exchange peer lists in the connection gossip (`MESH_PEER_LIST` 0x25) and fetch lists on demand via the UDP response extension (`ROOM_PEER_QUERY` 0x2D / `ROOM_PEER_LIST` 0x2E); the host takes no part in peer discovery;
+- **Mesh admission check**: the mesh handshake `END_INFO` carries the room code `room_code` and the admission credential `auth` (`sha256(room_code:sha256(password))`, empty string for a password-less room); if the room code or credential mismatches, the connection is closed silently — not registered, no disconnect event. The credential is the room password rather than a host-issued token: the latter would invalidate every new link while the host is offline, effectively taking decentralization back;
+- **The room password is a room attribute**: unrelated to the host, recorded on both room creation and a successful join; only its SHA256 digest is held in memory — never plaintext, never written to `config.json` — so a restart loses it and re-validation needs a live host service.
 
 ### Host Offline
 
@@ -194,20 +210,22 @@ This page is for developers and describes the overall architecture and key desig
 
 ## 3. Management Mechanisms Shared by Both Editions
 
-The following mechanisms exist and behave identically in both editions (both host-centric):
+The following mechanisms exist in both editions and are host-centric:
 
 | Function | Description |
 | --- | --- |
 | Join room | HOST_INFO redirect to the real host; ends connect to the host only |
 | Member guidance | Host sends MESH_PEER_LIST / JOIN / LEAVE |
-| Clipboard text | Broadcast via host, written to each device's clipboard |
 | Permissions / modes | Host issues PERM_UPDATE / MODE_SWITCH |
 | Announcements / versions | Host or remote fetch |
+
+Clipboard text delivery differs by edition and is no longer identical: Standard relays it through the host (`CLIPBOARD_DATA`); Pro broadcasts it directly over the mesh (`CLIPBOARD_TEXT_SIGNAL` 0x2C), never via the host.
 
 ## 4. Configuration & Persistence
 
 - `config.json`: UI style, dark mode, language, etc. (auto-saved);
 - Room permissions: `UserConfig.get_room_perm / set_room_perm` persist permission levels per room;
+- Room password: only its SHA256 digest is held in memory (`UserConfig.set_room_password / verify_room_password`), never written to `config.json`;
 - Sync state: `FileStateStore` handles state storage and reconciliation (see [Sync-Logic](Sync-Logic)).
 
 ## 5. Design Trade-offs
