@@ -25,10 +25,10 @@ Windows 与 Linux。
 见[快速上手](Getting-Started)。
 
 **房间可以设置密码吗？**
-可以，密码为可选项。创建房间时可填写密码，其他设备加入时会要求输入。密码仅用于加入房间时的身份验证，不用于数据加密。
+可以，密码为可选项。创建房间时可填写密码，其他设备加入时会要求输入。密码属于房间属性，与主机无关：主机重新回到自己创建的房间时同样需要验证密码。密码仅用于加入房间时的身份验证，不用于数据加密。
 
 **扫描不到房间、无法加入怎么办？**
-局域网环境可能受多级路由器、AP 隔离等限制，导致部分网络下无法扫描到房间或无法加入。遇到该情况请依次确认：两端设备连接在同一路由器 / 同一局域网；防火墙已放行本程序所需通信（首次运行时若弹出防火墙提示，请选择允许）。如遇此类情况可尝试手动指定IP。
+局域网环境可能受多级路由器、AP 隔离等限制，导致部分网络下无法扫描到房间或无法加入。遇到该情况请依次确认：两端设备连接在同一路由器 / 同一局域网；防火墙已放行本程序所需通信（首次运行时若弹出防火墙提示，请选择允许）。如遇此类情况可尝试手动指定IP。加入过的房间号会保留在历史记录中，若曾手动指定 IP 成功连接，该 IP 也会一并保留，便于再次加入。
 
 **主机离线后会怎样？**
 两版表现不同：标准版数据经主机转发，主机离线期间无法继续同步；Pro 的连接端进入静默待机，每 10 秒自动回探主机，并保持主机最后下发的只读权限，已连接设备间的数据面直连不受影响。
@@ -118,10 +118,10 @@ No. The two editions use completely different room-verification and sync logic, 
 See [Getting Started](Getting-Started).
 
 **Can a room have a password?**
-Yes, the password is optional. You may set one when creating a room, and other devices will be asked for it when joining. The password is used only to authenticate the join request, not for data encryption.
+Yes, the password is optional. You may set one when creating a room, and other devices will be asked for it when joining. The password is a room attribute unrelated to the host: the host itself must also verify the password when returning to its own room. The password is used only to authenticate the join request, not for data encryption.
 
 **The room cannot be discovered, or joining fails. What should I do?**
-A LAN environment may be limited by multi-level routers, AP isolation, and similar conditions, so in some networks the room cannot be discovered or joined. In that case, check the following in order: both devices are connected to the same router / same LAN; the firewall allows the program's traffic (if a firewall prompt appears on first run, choose Allow). If the problem persists, try manually specifying the IP address of the other device.
+A LAN environment may be limited by multi-level routers, AP isolation, and similar conditions, so in some networks the room cannot be discovered or joined. In that case, check the following in order: both devices are connected to the same router / same LAN; the firewall allows the program's traffic (if a firewall prompt appears on first run, choose Allow). If the problem persists, try manually specifying the IP address of the other device. Rooms you have joined are kept in the history list; if you once connected by manually specifying an IP, that IP is kept as well for easier re-joining.
 
 **What happens when the host goes offline?**
 It differs by edition: Standard forwards data through the host, so syncing cannot continue while the host is offline; Pro connected ends enter silent standby, probe the host every 10 seconds, and keep the read-only permission last issued by the host, while direct data-plane links between connected devices stay unaffected.
