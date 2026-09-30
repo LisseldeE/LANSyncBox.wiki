@@ -17,6 +17,7 @@
 ### 行为说明
 
 - 文本复制后会广播至房间内**全部在线设备**（含主机），源设备不回写；
+- 投递全面去中心化：文本（0x2C）与文件会话通知（0x28）均沿 mesh 直连广播，**不经过主机中继**，主机仅作为 mesh 对端之一接收；主机离线不影响各端之间的投递（文件字节本就是端到端 TCP 直连）；
 - 投递独立于同步逻辑，不受权限与模式管控：只读端同样可以发起或接收投递；
 - 接收端必须在线，离线时无法送达；
 - 接收端主动取消会显示「已取消」，属正常行为，并非网络故障；
@@ -76,6 +77,7 @@ For permissions and modes, see the "Editions" section on the [Home](Home) page.
 ### Behavior
 
 - Copied text is broadcast to **all online devices** in the room (including the host); the source device is not written back;
+- Delivery is fully decentralized: text (0x2C) and the file session notify (0x28) both broadcast over mesh direct links, **never relayed by the host**; the host receives as just one mesh peer. A host outage does not block delivery between ends (file bytes were already end-to-end TCP);
 - Delivery is independent of the sync logic and is not limited by permissions or modes: a read-only end can also initiate or receive deliveries;
 - The receiving end must be online; delivery cannot be received while it is offline;
 - "Cancelled" is the normal result of the receiver cancelling, not a network failure;
