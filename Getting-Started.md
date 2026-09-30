@@ -18,7 +18,7 @@
 ## 三、加入房间
 
 1. 在另一台设备上点击「加入房间」。
-2. 输入房间号，等待连接建立。
+2. 输入房间号，等待连接建立；也可从历史房间列表中选择曾加入过的房间。
 3. 若主机离线：Pro 的连接端进入静默待机，每 10 秒自动回探主机，期间保持主机最后下发的只读权限；标准版因数据经主机转发，主机离线期间无法继续同步。
 
 ## 四、同步目录
@@ -70,7 +70,7 @@ Supported on Windows and Linux.
 ## 3. Join a Room
 
 1. On another device, click "Join Room".
-2. Enter the room number and wait for the connection to be established.
+2. Enter the room number and wait for the connection to be established; you may also pick a previously joined room from the history list.
 3. If the host is offline: Pro connected ends enter silent standby and probe the host every 10 seconds, keeping the read-only permission last issued by the host; Standard cannot continue syncing while the host is offline, since its data flows through the host.
 
 ## 4. Sync Folder
