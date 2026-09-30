@@ -4,7 +4,7 @@
 
 ## 一、工作机制
 
-1. 传输中断（网络抖动、对端退出、应用关闭）时，接收端保留已收到的数据为临时文件（`*.tcp_*` 前缀），不丢弃；
+1. 传输中断（网络抖动、对端退出、应用关闭）时，接收端保留已收到的数据为临时文件（命名 `.tcp_<原文件名>.part`），不丢弃；
 2. 连接恢复后，接收端带上已传进度（offset）重新发起请求；
 3. 发送端从该 offset 继续发送剩余字节，直至文件完整；
 4. 完成后临时文件自动转为正式文件。
@@ -30,7 +30,7 @@
 ## 四、常见疑问
 
 **中断后临时文件会残留吗？**
-续传完成或传输失败清理时，临时文件会被清理；若程序异常退出可能残留 `*.tcp_*` 文件，重启后同步会自动处理（作为未完成传输清理或继续）。
+续传完成或传输失败清理时，临时文件会被清理；若程序异常退出可能残留 `.tcp_<原文件名>.part` 文件，重启后由启动清扫（`FileStateStore.sweep_transient_temp()`）直接删除。续传仅发生在**同一进程内的重连**，跨进程启动不续传，仅清理。
 
 **手动取消算中断吗？**
 主动取消（接收端取消）会结束本次传输并清理临时文件，不属于可续传的中断。
@@ -46,7 +46,7 @@ Resumable transfer applies to file transfer (sync and delivery). When a transfer
 
 ## 1. How It Works
 
-1. When a transfer is interrupted (network jitter, peer exit, app close), the receiver keeps the already-received data as a temporary file (`*.tcp_*` prefix) instead of discarding it;
+1. When a transfer is interrupted (network jitter, peer exit, app close), the receiver keeps the already-received data as a temporary file (named `.tcp_<original-name>.part`) instead of discarding it;
 2. Once the connection is restored, the receiver re-requests with the progress offset;
 3. The sender continues sending from that offset until the file is complete;
 4. When finished, the temporary file becomes the final file.
@@ -72,7 +72,7 @@ Resumable transfer applies to file transfer (sync and delivery). When a transfer
 ## 4. FAQ
 
 **Do temporary files remain after interruption?**
-After the transfer completes or fails and is cleaned up, temporary files are removed. If the program exits abnormally, `*.tcp_*` files may remain; on restart, sync handles them automatically (cleaning up or resuming as incomplete transfers).
+After the transfer completes or fails and is cleaned up, temporary files are removed. If the program exits abnormally, `.tcp_<original-name>.part` files may remain; on restart the startup sweep (`FileStateStore.sweep_transient_temp()`) deletes them directly. Resume happens only on a **reconnect within the same process**; a cross-process restart does not resume — it only sweeps.
 
 **Does manual cancellation count as interruption?**
 No. A manual cancel (by the receiver) ends the transfer and cleans up the temporary file; it is not a resumable interruption.

@@ -70,7 +70,7 @@ LANSyncBox Pro/
 class Config:
     APP_NAME = "LANSyncBox Pro"
     APP_VERSION = "R1.1.1.0"
-    SYNC_LOGIC_VERSION = "26.9C1"   # 连接认证一致性校验依据
+    SYNC_LOGIC_VERSION = "26.9C2"   # 连接认证一致性校验依据
     APP_SERIAL = "P269.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
     DEFAULT_PORT = 9527
@@ -207,13 +207,19 @@ client.connect_to_server(host, port)   # 创建 socket → 设置缓冲区 →
 class MeshManager(QObject):
     log_message / peer_connected / peer_disconnected / mesh_message
 
-    def start(self) -> None
+    @property
+    def endpoint(self) -> Endpoint           # 本端端点信息（供广播/引导清单）
+
+    def start(self) -> bool
     def stop(self) -> None
-    def add_peer(self, ...) -> None
-    def remove_peer(self, ...) -> None
-    def bootstrap_peers(self, peers) -> None     # 由 MESH_PEER_LIST 触发
-    def send_to_peer(self, end_id, payload) -> bool
-    def send_to_all(self, payload) -> None
+    def add_peer(self, ep) -> None
+    def remove_peer(self, end_id) -> None
+    def bootstrap_peers(self, peer_dicts) -> None   # 由 MESH_PEER_LIST 触发
+    def merge_peers(self, peer_dicts) -> None       # gossip/发现入口：并入拨号缓存并刷新主机条目
+    def set_host(self, ep) -> None                  # 登记/刷新主机置顶线索（仅管理面认证路径调用）
+    def peer_list(self) -> list                     # 置顶主机条目(is_host=True)+当前活跃直连快照
+    def send_to_peer(self, end_id, data) -> bool
+    def send_to_all(self, data, except_end_id=None) -> int
 ```
 
 ### 6. network/file_provider.py —— 文件端到端服务
@@ -497,7 +503,7 @@ LANSyncBox Pro/
 class Config:
     APP_NAME = "LANSyncBox Pro"
     APP_VERSION = "R1.1.1.0"
-    SYNC_LOGIC_VERSION = "26.9C1"   # consistency check on connect
+    SYNC_LOGIC_VERSION = "26.9C2"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
     MAX_FILE_SIZE = 1GB
@@ -581,10 +587,19 @@ class SyncClient(QObject):
 class MeshManager(QObject):
     log_message / peer_connected / peer_disconnected / mesh_message
 
-    def start / stop
-    def add_peer / remove_peer / bootstrap_peers
-    def send_to_peer(end_id, payload) -> bool
-    def send_to_all(payload) -> None
+    @property
+    def endpoint(self) -> Endpoint           # this end's endpoint (for broadcast/guidance lists)
+
+    def start(self) -> bool
+    def stop(self) -> None
+    def add_peer(self, ep) -> None
+    def remove_peer(self, end_id) -> None
+    def bootstrap_peers(self, peer_dicts) -> None    # triggered by MESH_PEER_LIST
+    def merge_peers(self, peer_dicts) -> None        # gossip/discovery entry: merge into dial cache, refresh host entry
+    def set_host(self, ep) -> None                   # register/refresh the pinned host hint (auth plane only)
+    def peer_list(self) -> list                      # pinned host entry (is_host=True) + current live direct-link snapshot
+    def send_to_peer(self, end_id, data) -> bool
+    def send_to_all(self, data, except_end_id=None) -> int
 ```
 
 ### file_provider.py — end-to-end file service
