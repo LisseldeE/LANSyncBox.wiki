@@ -34,17 +34,26 @@
 - 传输中断时自动断点续传（最多尝试 3 次），无需从头开始。
 - 数据路径因版本而异：标准版经主机转发；Pro 为端到端直连（mesh），主机离线不影响已有设备间的同步。
 
-## 六、常用操作
+## 六、端列表与昵称（Pro）
+
+Pro 的端列表以**昵称**取代 IP 显示，便于在多人房间中辨认设备：
+
+- 昵称由该端 `end_id` 稳定派生（如 `青狐·3f2a`）：**同一端在任何设备上都是同一昵称**。
+- 昵称随界面语言本地化：中文显示 `青狐·3f2a`，English 显示 `Teal Fox·3f2a`。
+- 尾缀 4 位取自该端 `end_id` 前缀，用于区分昵称恰好相同、实为不同端的设备。
+
+## 七、常用操作
 
 | 操作 | 说明 | 适用版本 |
 | --- | --- | --- |
 | 同步列表文件添加 | 拖拽文件至同步界面列表区域，文件将自动开始同步 | 标准版 / Pro |
 | 跨设备复制粘贴 | 在设备 A 复制（Ctrl+C），在设备 B 粘贴（Ctrl+V） | Pro |
+| 私信 | 向指定端私发文本或文件，不经主机中转 | Pro |
 | 快捷添加 | 将文件拖到顶部工具条，快速加入同步列表 | 标准版 / Pro |
 | 收集模式 | 连接端单向提交共享，不反向广播到其它设备 | Pro |
 | 读写权限 | 按设备授予读写或只读权限 | Pro |
 
-## 七、遇到问题
+## 八、遇到问题
 
 - 主机离线、多端不同步、投递失败等问题的排查方法，见[常见问题 FAQ](FAQ) 与[疑难排查](Troubleshooting)。
 
@@ -86,16 +95,25 @@ Supported on Windows and Linux.
 - Interrupted transfers automatically resume with a breakpoint (up to 3 attempts), without starting over.
 - The data path differs by edition: Standard forwards data through the host; Pro uses end-to-end mesh links, so an offline host does not affect syncing between existing devices.
 
-## 6. Common Operations
+## 6. Endpoint List & Nicknames (Pro)
+
+Pro's endpoint list shows a **nickname** instead of the IP, making devices easy to tell apart in a crowded room:
+
+- The nickname is derived deterministically from that end's `end_id` (e.g. `青狐·3f2a`): **the same end has the same nickname on every device**.
+- Nicknames localize with the UI language: Chinese shows `青狐·3f2a`, English shows `Teal Fox·3f2a`.
+- The 4-character suffix comes from that end's `end_id` prefix, distinguishing devices whose nicknames happen to match.
+
+## 7. Common Operations
 
 | Operation | Description | Edition |
 | --- | --- | --- |
 | Add file to sync list | Drag a file onto the sync list area to start syncing it | Standard / Pro |
 | Cross-device copy & paste | Copy (Ctrl+C) on device A, paste (Ctrl+V) on device B | Pro |
+| Private chat | Send text or files privately to a specific end, never relayed by the host | Pro |
 | Quick add | Drag a file onto the top toolbar to add it to the sync list | Standard / Pro |
 | Collection mode | Connected clients submit one-way, without broadcasting back to other devices | Pro |
 | Permission control | Grant read-write or read-only per device | Pro |
 
-## 7. If Something Goes Wrong
+## 8. If Something Goes Wrong
 
 For host-offline behavior, out-of-sync ends, delivery failures, and other issues, see the [FAQ](FAQ) and [Troubleshooting](Troubleshooting) pages.

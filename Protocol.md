@@ -1,11 +1,11 @@
 # 协议
 
-本文面向开发者，描述 LANSyncBox 的二进制通信协议。协议为**消息头 + 文件名 + 内容**的定长头流式帧结构，TCP 承载，全异步收发。
+本文面向开发者，描述 LANSyncBox 的二进制通信协议。协议为**消息头 + 文件名 + 内容**的定长头流式帧结构，TCP 承载，多线程收发。
 
 协议代码（`Protocol` / `MessageReceiver`）为**两版共享**，帧格式与解析规则完全相同；消息类型按版本划分：
 
 - **两版共用（0x01–0x1F）**：认证、心跳、文件流式传输（0x0C/0x0D/0x0E）、删除/目录/重命名、同步请求与结果、剪贴板文本广播、权限与模式、延迟探测——数据路径按版本不同（标准版经主机中继，Pro 端到端直连）；
-- **仅 Pro（0x20–0x27、0x29、0x2A–0x2E）**：mesh 端间链路——分发信号、状态交换、同步拉取、端身份、对端清单引导/互换、主机信息指示；房间探活帧（0x2A/0x2B，UDP 摸不到时的 TCP 定向确认）；文本投递帧（0x2C，投递全面去中心化）；对端发现帧（0x2D/0x2E，主机仅"介绍一次"，之后各端自发现、自扩散）；
+- **仅 Pro（0x20–0x27、0x29、0x2A–0x31）**：mesh 端间链路——分发信号、状态交换、同步拉取、端身份、对端清单引导/互换、主机信息指示；房间探活帧（0x2A/0x2B，UDP 摸不到时的 TCP 定向确认）；文本投递帧（0x2C，投递全面去中心化）；对端发现帧（0x2D/0x2E，主机仅"介绍一次"，之后各端自发现、自扩散）；私信帧（0x2F/0x30/0x31，房间内端到端私发文本与文件会话，纯加法、旧端静默忽略）；
 - **投递双通道（文本 + 文件通知）**：0x16/0x17 走管理面（主机转发，两版代码均保留处理，兼容旧端）；0x2C（文本）与 0x28（文件通知）为 Pro 的 mesh 直连版本，替换主机转发——Pro 端投递不依赖主机。
 
 ## 一、消息帧格式
@@ -28,7 +28,7 @@
   `FILE_BEGIN` / `FILE_END` / `FILE_LIST_REQ` / `FILE_REQUEST` / `FILE_CANCEL` / `FILE_NOTIFY` / `FILE_REQUEST_FORWARD` / `SYNC_REQUEST`；
 - **FILE_DATA 特例**：content = `块索引(4B, !I)` + 块数据，`file_size` = 块数据长度 + 4；
 - **FILE_LIST_RESP**：content = JSON 数组（`[{filename, size, mtime}, ...]`）；
-- **JSON content 类型**：0x20–0x28、0x29 及 0x2E 的 content 一律为 JSON 字典，接收端 `get_message()` 自动 `json.loads` 为 dict；
+- **JSON content 类型**：0x20–0x28、0x29、0x2E 及 0x2F–0x31 的 content 一律为 JSON 字典，接收端 `get_message()` 自动 `json.loads` 为 dict；
 - 其余类型 content 为原始字节（调用方自行解析）。
 
 ## 二、消息类型总表
@@ -97,6 +97,16 @@
 | 0x2C | CLIPBOARD_TEXT_SIGNAL | 端→网状各直连对端 | 文本投递（filename=`text`，content=utf-8 文本，不经主机，走 mesh 直连）；Pro 端复制文本走此通道，主机仅作为 mesh 对端之一接收 |
 | 0x2D | ROOM_PEER_QUERY | 探测端→房间任一存活端 | 对端查询请求（content=`sync_version:room_code`，免认证、零日志，只回清单，不注册客户端、不下发权限） |
 | 0x2E | ROOM_PEER_LIST | 应答方→探测端 | 对端清单：`{peers:[{end_id, name, ip, mesh_port, mgmt_port, is_host?}]}`，首条为主机条目（`is_host: true`），其余为当前直连快照；用于对端查询（0x2D）应答与探活（0x2A）顺带推送（mesh 建连后的端间互换走 0x25） |
+| 0x2F | CHAT_TEXT | 端→端（mesh 直连） | 私信文本：`{from_id, msg_id, ts, text}`，走网状直连到目标端（不经主机）；文本按明文传输 |
+| 0x30 | CHAT_FILE_OFFER | 端→端（mesh 直连） | 私信文件会话通知：`{from_id, msg_id, session_id, token, files:[{name, size}], host, port, ts, ttl}`；文件字节不进本帧，接收端点击"接收"后按 host/port 直连发送端 `FileProvider`（复用 0x23 通道）拉取；群发时每目标一个独立 `session_id` |
+| 0x31 | CHAT_SESSION_CLOSE | 端→端（mesh 直连） | 私信文件会话失效：`{from_id, session_id, reason}`；发送端退出/撤销会话时下发，令接收端对应条目灰显"已过期" |
+
+### 私信（Pro，房间内端到端私发）
+
+私信为**纯加法**特性：三型均由 `_dispatch` 通用上抛，旧端无对应分支即静默忽略，因此 `SYNC_LOGIC_VERSION` 保持 `26.9C2` 不提升、混版安全。文本与文件会话元数据走 mesh 直连到目标端（不经主机），文件字节仍由接收端直连发送端 `FileProvider` 拉取（同一套 `FILE_BEGIN/FILE_DATA/FILE_END` 流式传输，仅换 `session_id`/`token`）。
+
+- **独立会话命名空间**：私信会话登记在 `FileProvider.chat_sessions`，与剪贴板（`register_session` 的 `replace_all`）隔离——用户复制文件不会冲掉尚未被对方接收的私信会话；退出房间时随 `preview` 目录一并清空（接收文件落盘于 `preview/.chat/<房间号>/<end_id>/`）。
+- **过期语义**：对端断开、收到 `CHAT_SESSION_CLOSE` 或会话 `ttl` 到期后，接收端未完成的条目灰显"已过期"；已完成/失败条目不受影响。
 
 ### 去中心化对端发现（Pro，主机仅"介绍一次"）
 
@@ -123,7 +133,7 @@
 ### 特别约定
 
 - `FILE_CANCEL` 属于无 content 类型：投递取消时路由信息（session_id、name）以 `\x1f` 拼接编码到 **filename** 字段，content 留空，避免 content 残留导致下一条消息解析错乱；
-- JSON content 自动解析仅限去中心化新类型（0x20–0x28、0x29、0x2E）；0x17/0x18 剪贴板会话类、0x2B 探活响应、0x2C 文本投递与 0x2D 对端查询保持原始 bytes，由调用方自行处理（0x2B 为单字符状态码 + filename 宿主 end_id、0x2C 为原始 utf-8 文本、0x2D 为 `sync_version:room_code`，均不解析）。
+- JSON content 自动解析仅限去中心化新类型（0x20–0x28、0x29、0x2E、0x2F–0x31）；0x17/0x18 剪贴板会话类、0x2B 探活响应、0x2C 文本投递与 0x2D 对端查询保持原始 bytes，由调用方自行处理（0x2B 为单字符状态码 + filename 宿主 end_id、0x2C 为原始 utf-8 文本、0x2D 为 `sync_version:room_code`，均不解析）。
 
 ## 四、网络参数
 
@@ -137,12 +147,12 @@
 
 # Protocol (English)
 
-This page is for developers and describes the binary communication protocol of LANSyncBox. Frames are **fixed-length header + filename + content**, streamed over TCP, fully asynchronous.
+This page is for developers and describes the binary communication protocol of LANSyncBox. Frames are **fixed-length header + filename + content**, streamed over TCP, with multi-threaded I/O.
 
 The protocol code (`Protocol` / `MessageReceiver`) is **shared by both editions**; framing and parsing rules are identical. Message types are split by edition:
 
 - **Both editions (0x01–0x1F)**: auth, heartbeat, streaming transfer (0x0C/0x0D/0x0E), delete/dir/rename, sync request & result, clipboard text broadcast, permissions & modes, latency probe — the data path differs by edition (Standard relayed by the host, Pro end-to-end);
-- **Pro only (0x20–0x27, 0x29, 0x2A–0x2E)**: mesh inter-end links — distribute signal, state exchange, sync pull, end info, peer list guidance/interchange, host info; the room liveness probe frames (0x2A/0x2B, TCP confirmation when UDP is unreachable); the clipboard text delivery frame (0x2C, delivery fully decentralized); and the peer discovery frames (0x2D/0x2E, the host "introduces" once, after which each end discovers and spreads peers on its own);
+- **Pro only (0x20–0x27, 0x29, 0x2A–0x31)**: mesh inter-end links — distribute signal, state exchange, sync pull, end info, peer list guidance/interchange, host info; the room liveness probe frames (0x2A/0x2B, TCP confirmation when UDP is unreachable); the clipboard text delivery frame (0x2C, delivery fully decentralized); the peer discovery frames (0x2D/0x2E, the host "introduces" once, after which each end discovers and spreads peers on its own); and the private-message frames (0x2F/0x30/0x31, in-room end-to-end private text and file sessions — purely additive, silently ignored by legacy ends);
 - **Delivery has two channels (text + file notify)**: 0x16/0x17 go via the management plane (host-forwarded; both editions keep handling them for old peers); 0x2C (text) and 0x28 (file notify) are Pro's mesh-direct versions replacing host forwarding — Pro delivery does not depend on the host.
 
 ## 1. Message Frame Format
@@ -165,7 +175,7 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
   `FILE_BEGIN` / `FILE_END` / `FILE_LIST_REQ` / `FILE_REQUEST` / `FILE_CANCEL` / `FILE_NOTIFY` / `FILE_REQUEST_FORWARD` / `SYNC_REQUEST`;
 - **FILE_DATA special**: content = `chunk_index(4B, !I)` + chunk data; `file_size` = chunk data length + 4;
 - **FILE_LIST_RESP**: content = JSON array (`[{filename, size, mtime}, ...]`);
-- **JSON-content types**: content of 0x20–0x28, 0x29 and 0x2E is always a JSON dict; `get_message()` auto-`json.loads` it;
+- **JSON-content types**: content of 0x20–0x28, 0x29, 0x2E and 0x2F–0x31 is always a JSON dict; `get_message()` auto-`json.loads` it;
 - Other types carry raw bytes (parsed by the caller).
 
 ## 2. Message Type Reference
@@ -234,6 +244,16 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
 | 0x2C | CLIPBOARD_TEXT_SIGNAL | end→mesh peers | Text delivery (filename=`text`, content=utf-8, via mesh, not the host); Pro text copy uses this channel, with the host receiving as just one mesh peer |
 | 0x2D | ROOM_PEER_QUERY | prober→any live end in the room | Peer query request (content=`sync_version:room_code`; auth-free, zero-log, list-only, no client registration, no permission push) |
 | 0x2E | ROOM_PEER_LIST | responder→prober | Peer list: `{peers:[{end_id, name, ip, mesh_port, mgmt_port, is_host?}]}`, first entry is the host (`is_host: true`) and the rest are the current direct-link snapshot; used as the peer-query (0x2D) response and pushed alongside the liveness probe (0x2A) (the post-connect end-to-end swap uses 0x25) |
+| 0x2F | CHAT_TEXT | end→end (mesh-direct) | Private text: `{from_id, msg_id, ts, text}`, mesh-direct to the target end (not via the host); text is sent in the clear |
+| 0x30 | CHAT_FILE_OFFER | end→end (mesh-direct) | Private file session notify: `{from_id, msg_id, session_id, token, files:[{name, size}], host, port, ts, ttl}`; file bytes are not in this frame — after the receiver clicks "Receive" it pulls from the sender's `FileProvider` at host/port (reusing the 0x23 channel); a multi-target send uses one independent `session_id` per target |
+| 0x31 | CHAT_SESSION_CLOSE | end→end (mesh-direct) | Private file session invalidation: `{from_id, session_id, reason}`; sent when the sender leaves or revokes the session, greying out the matching receiver entry as "Expired" |
+
+### Private Messages (Pro, in-room end-to-end private send)
+
+Private messaging is a **purely additive** feature: all three types are surfaced by the generic `_dispatch` and a legacy end has no branch for them, so they are silently ignored — hence `SYNC_LOGIC_VERSION` stays at `26.9C2` and mix-version safety holds. Text and file-session metadata go mesh-direct to the target end (not via the host), while the file bytes are still pulled by the receiver straight from the sender's `FileProvider` (the same `FILE_BEGIN/FILE_DATA/FILE_END` streaming, only a different `session_id`/`token`).
+
+- **Independent session namespace**: private sessions are registered in `FileProvider.chat_sessions`, isolated from the clipboard (`register_session` with `replace_all`) — a user copying files does not wipe a private session the peer has not yet received; it is cleared together with the `preview` directory on leaving the room (received files land in `preview/.chat/<room_code>/<end_id>/`).
+- **Expiry semantics**: after the peer disconnects, a `CHAT_SESSION_CLOSE` arrives, or the session `ttl` lapses, the receiver's unfinished entries grey out as "Expired"; completed/failed entries are unaffected.
 
 ### Decentralized Peer Discovery (Pro, host "introduces" once only)
 
@@ -260,7 +280,7 @@ The host only does the first-time guidance (`MESH_PEER_LIST`/`MESH_PEER_JOIN`); 
 ### Special Conventions
 
 - `FILE_CANCEL` is a no-content type: for delivery cancellation the routing info (session_id, name) is encoded in the **filename** field joined by `\x1f`, with content left empty, so leftover content bytes cannot corrupt parsing of the next message;
-- Auto-JSON parsing applies only to the decentralized types (0x20–0x28, 0x29, 0x2E); the clipboard session types 0x17/0x18, the 0x2B liveness response, the 0x2C text delivery and the 0x2D peer query keep raw bytes and are handled by the caller (0x2B is a one-char state + host end_id in filename, 0x2C is raw utf-8 text, 0x2D is `sync_version:room_code`; none is parsed).
+- Auto-JSON parsing applies only to the decentralized types (0x20–0x28, 0x29, 0x2E, 0x2F–0x31); the clipboard session types 0x17/0x18, the 0x2B liveness response, the 0x2C text delivery and the 0x2D peer query keep raw bytes and are handled by the caller (0x2B is a one-char state + host end_id in filename, 0x2C is raw utf-8 text, 0x2D is `sync_version:room_code`; none is parsed).
 
 ## 4. Network Parameters
 

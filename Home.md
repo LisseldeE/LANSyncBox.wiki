@@ -13,11 +13,13 @@
 - **Pro**：采用去中心化端到端直连（mesh），文件数据不经主机转发；在同步之上提供投递、收集模式与权限管理。主机离线仅影响房间管理，设备间数据面直连不受影响。
 
 | 功能 | 标准版 | Pro |
-| --- | --- | --- |
+| --- | :---: | :---: |
 | 基础目录双向同步 | ✓ | ✓ |
 | 实时增量 · 断点续传 | ✓ | ✓ |
 | 端到端去中心化直连 | — | ✓ |
+| 端昵称显示（取代 IP） | — | ✓ |
 | 跨设备复制投递 | — | ✓ |
+| 私信（端到端文本 / 文件） | — | ✓ |
 | 收集模式 | — | ✓ |
 | 权限管理 | — | ✓ |
 | 多平台支持 | Windows / Linux | Windows / Linux |
@@ -36,6 +38,7 @@
 | [常见问题 FAQ](FAQ) | 高频疑问的解答 |
 | [疑难排查](Troubleshooting) | 多端不同步、文件异常、主机离线、网络分区等问题的排查方法 |
 | [投递与收集](Delivery-Collection) | 跨设备复制粘贴、收集模式与读写权限的使用说明 |
+| [私信](Chat) | 房间内向指定端私发文本与文件（Pro） |
 | [断点续传](Resume) | 传输中断的恢复机制与临时文件说明 |
 
 ### 开发者
@@ -64,7 +67,7 @@
 | --- | --- |
 | 语言 | Python 3 |
 | UI | PySide6（Qt） |
-| 网络 | 原生 socket，全异步（async/await）；数据面为全 mesh 端到端 TCP 直连，管理面以主机为中心 |
+| 网络 | 原生 socket（TCP），多线程收发；数据面为全 mesh 端到端 TCP 直连，管理面以主机为中心 |
 | 传输 | 自研协议，分块流式传输并支持断点续传；文件数据端到端直传，不经主机转发 |
 | 平台 | Windows / Linux |
 | 许可 | GNU GPL v3，免费开源 |
@@ -86,11 +89,13 @@ This repository contains two editions: **Standard** and **Pro (enhanced)**. The 
 - **Pro**: decentralized end-to-end direct connections (mesh) — file data never goes through the host; on top of syncing it provides delivery, collection mode, and permission control. A host outage only affects room management; direct data-plane links between devices are unaffected.
 
 | Feature | Standard | Pro |
-| --- | --- | --- |
+| --- | :---: | :---: |
 | Basic two-way folder sync | ✓ | ✓ |
 | Real-time incremental · resume | ✓ | ✓ |
 | End-to-end direct connection | — | ✓ |
+| Endpoint nickname (replaces IP) | — | ✓ |
 | Cross-device copy & paste | — | ✓ |
+| Private chat (end-to-end text / files) | — | ✓ |
 | Collection mode | — | ✓ |
 | Permission control | — | ✓ |
 | Multi-platform | Windows / Linux | Windows / Linux |
@@ -109,6 +114,7 @@ Note: the two editions use completely different room-verification logic and **ca
 | [FAQ](FAQ) | Answers to frequently asked questions |
 | [Troubleshooting](Troubleshooting) | Resolving out-of-sync ends, file anomalies, host offline, and network partitions |
 | [Delivery & Collection](Delivery-Collection) | Cross-device copy and paste, collection mode, and permission control |
+| [Private Chat](Chat) | Private text and file messages to a specific end within a room (Pro) |
 | [Resume](Resume) | Recovery from interrupted transfers and temporary-file notes |
 
 ### Developer
@@ -137,7 +143,7 @@ See the [FAQ](FAQ) for detailed answers.
 | --- | --- |
 | Language | Python 3 |
 | UI | PySide6 (Qt) |
-| Network | Raw sockets, fully asynchronous (async/await); full-mesh end-to-end TCP data plane with a host-centered management plane |
+| Network | Raw sockets (TCP) with multi-threaded I/O; full-mesh end-to-end TCP data plane with a host-centered management plane |
 | Transfer | Custom protocol with chunked streaming and resume; file data flows directly end-to-end, never through the host |
 | Platforms | Windows / Linux |
 | License | GNU GPL v3, free and open source |

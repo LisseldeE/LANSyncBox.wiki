@@ -9,7 +9,7 @@
 | 语言 | Python 3 |
 | 界面 | PySide6（Qt 6），全自绘控件 |
 | 剪贴板监听 | Windows 用 comtypes；Linux 用 Qt 平台接口 |
-| 网络 | 原生 socket，全异步（async/await） |
+| 网络 | 原生 socket（TCP），多线程 + 阻塞 I/O |
 | 传输协议 | 自研二进制协议（见[协议](Protocol)） |
 
 ## 二、架构分层
@@ -48,6 +48,7 @@ LANSyncBox Pro/
 ├── ui/                        # 界面层
 │   ├── main_window.py         # 主窗口
 │   ├── sync_window.py         # 同步界面（含投递胶囊）
+│   ├── chat_panel.py          # 私信面板（端到端私聊）
 │   ├── capsule_notification.py# 投递胶囊通知
 │   ├── file_list_widget.py    # 文件列表控件
 │   ├── perm_dialog.py         # 权限管理对话框
@@ -59,6 +60,7 @@ LANSyncBox Pro/
 │   ├── send_guard.py          # 发送串行化锁
 │   ├── transfer_queue.py      # 传输队列
 │   ├── clean_queue.py         # 异步清理队列
+│   ├── nickname.py            # 端昵称派生（end_id → 可读昵称）
 │   └── global_hotkey.py       # 全局粘贴热键
 ```
 
@@ -69,9 +71,9 @@ LANSyncBox Pro/
 ```python
 class Config:
     APP_NAME = "LANSyncBox Pro"
-    APP_VERSION = "R1.1.1.0"
+    APP_VERSION = "R1.2.0.0"
     SYNC_LOGIC_VERSION = "26.9C2"   # 连接认证一致性校验依据
-    APP_SERIAL = "P269.WH"
+    APP_SERIAL = "P2610.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536             # 64KB
@@ -449,7 +451,7 @@ This page is for developers and describes the technology choices, code structure
 | Language | Python 3 |
 | UI | PySide6 (Qt 6), all custom widgets |
 | Clipboard | comtypes on Windows; Qt platform APIs on Linux |
-| Networking | Native sockets, fully async (async/await) |
+| Networking | Native sockets (TCP), multi-threaded blocking I/O |
 | Protocol | Custom binary protocol (see [Protocol](Protocol)) |
 
 ## 2. Architecture Layers
@@ -485,13 +487,14 @@ LANSyncBox Pro/
 │   ├── file_state_store.py    # FileStateStore (reconciliation)
 │   └── file_manager.py        # file ops & pull scheduling
 │
-├── ui/                        # main window, sync screen, capsules, ...
+├── ui/                        # main window, sync screen, chat panel, capsules, ...
 │
 ├── utils/
 │   ├── clipboard_monitor.py
 │   ├── send_guard.py
 │   ├── transfer_queue.py
 │   ├── clean_queue.py
+│   ├── nickname.py
 │   └── global_hotkey.py
 ```
 
@@ -502,7 +505,7 @@ LANSyncBox Pro/
 ```python
 class Config:
     APP_NAME = "LANSyncBox Pro"
-    APP_VERSION = "R1.1.1.0"
+    APP_VERSION = "R1.2.0.0"
     SYNC_LOGIC_VERSION = "26.9C2"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
