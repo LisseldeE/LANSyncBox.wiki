@@ -2,7 +2,9 @@
 
 局域网文件实时同步工具：多台设备在同一局域网内，实现目录实时同步、剪贴板互通与文件投递，数据端到端直连，不经过任何中转服务器。
 
-- 产品介绍与下载入口，请见仓库 README。
+> **官方网站：[lansyncbox.com](https://lansyncbox.com)** —— 产品介绍、功能亮点与最新版本下载。
+
+- 产品介绍与下载入口，请见[官网](https://lansyncbox.com)或仓库 README。
 - 本文档为项目 Wiki，按用途分为「使用手册」与「开发者」两部分。
 
 ## 版本说明
@@ -78,7 +80,9 @@
 
 A real-time LAN file synchronization tool. Devices on the same local network can keep folders in sync, share clipboard content, and deliver files to one another, with data transferred directly end-to-end, never through a relay server.
 
-- For the product introduction and download links, see the repository README.
+> **Official website: [lansyncbox.com](https://lansyncbox.com)** — product overview, highlights, and the latest downloads.
+
+- For the product introduction and download links, see the [official website](https://lansyncbox.com) or the repository README.
 - This documentation is the project Wiki, organized into two parts: "User Guide" and "Developer".
 
 ## Editions
