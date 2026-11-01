@@ -1,8 +1,8 @@
-# 投递与收集（Pro）
+# 投递与收集
 
-投递与收集是 Pro 专属能力。**投递独立于同步逻辑**，不受权限（只读/读写）与模式（同步/收集）管控；**收集属于同步逻辑的一部分**，权限档位对收集同样生效。投递只要求双方处于同一房间且目标在线。
+投递与收集是本程序的核心能力。**投递独立于同步逻辑**，不受权限（只读/读写）与模式（同步/收集）管控；**收集属于同步逻辑的一部分**，权限档位对收集同样生效。投递只要求双方处于同一房间且目标在线。
 
-涉及权限与模式的说明见[首页](Home)「版本说明」。
+涉及权限与模式的说明见[首页](Home)。
 
 ## 一、跨设备复制粘贴（投递）
 
@@ -58,11 +58,11 @@
 
 ---
 
-# Delivery & Collection (Pro)
+# Delivery & Collection
 
-Delivery and collection are Pro-only capabilities. **Delivery is independent of the sync logic**: it is not controlled by permissions (read-only / read-write) or modes (sync / collect). **Collection is part of the sync logic**, so permission levels apply to it as well. Delivery only requires both ends to be in the same room and the target to be online.
+Delivery and collection are core capabilities of the program. **Delivery is independent of the sync logic**: it is not controlled by permissions (read-only / read-write) or modes (sync / collect). **Collection is part of the sync logic**, so permission levels apply to it as well. Delivery only requires both ends to be in the same room and the target to be online.
 
-For permissions and modes, see the "Editions" section on the [Home](Home) page.
+For permissions and modes, see the [Home](Home) page.
 
 ## 1. Cross-Device Copy & Paste (Delivery)
 

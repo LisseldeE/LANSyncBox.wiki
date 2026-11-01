@@ -2,40 +2,7 @@
 
 本文面向开发者，描述 LANSyncBox 的整体架构与关键设计。技术选型见[技术栈](Tech-Stack)，同步细节见[同步逻辑](Sync-Logic)。
 
-## 一、标准版：中心化架构
-
-### 拓扑
-
-```text
-              ┌─────────┐
-              │   主机   │  ← 唯一中心：裁定 + 转发
-              └────┬────┘
-      ┌────────────┼────────────┐
-      ▼            ▼            ▼
-  连接端 A      连接端 B      连接端 C
-```
-
-- 星型拓扑，主机为唯一中心；
-- **所有文件数据经主机转发**：连接端之间的同步、投递均以主机为中继；
-- 主机承担**文件裁定**：文件新增/修改/删除以主机判定为准。
-
-### 主机职责
-
-- 房间创建与成员管理；
-- 文件数据中继；
-- 文件裁定（同步差异以主机为准）。
-
-### 主机离线
-
-- **同步停止**：数据经主机转发，主机离线期间无法继续同步；
-- 房间在主机离线期间不可用，需主机恢复后重建连接。
-
-### 适用
-
-- 拓扑简单、规模较小的房间；
-- 以主机为信任中心的场景。
-
-## 二、Pro：分布式去中心化架构
+## 一、分布式去中心化架构
 
 ### 拓扑
 
@@ -83,9 +50,9 @@
 - 多设备、追求吞吐与去中心化的场景；
 - 主机不作为单点依赖的信任模型。
 
-## 三、两版共同的管理机制
+## 二、管理机制
 
-以下机制两版均存在且以主机为中心：
+以下机制以主机为中心：
 
 | 功能 | 说明 |
 | --- | --- |
@@ -94,25 +61,23 @@
 | 权限 / 模式 | 主机下发 PERM_UPDATE / MODE_SWITCH |
 | 公告 / 版本 | 主机或外网拉取 |
 
-剪贴板文本投递按版本分流，两版不再一致：标准版由主机中继（`CLIPBOARD_DATA`）；Pro 版沿 mesh 直连广播（`CLIPBOARD_TEXT_SIGNAL` 0x2C），不经主机。
+剪贴板文本投递沿 mesh 直连广播（`CLIPBOARD_TEXT_SIGNAL` 0x2C），不经主机中继。
 
-## 四、配置与持久化
+## 三、配置与持久化
 
 - `config.json`：界面风格、暗色模式、语言等（自动保存）；
 - 房间权限：`UserConfig.get_room_perm / set_room_perm` 按房间持久化权限档位；
 - 房间密码：仅内存持有 SHA256 摘要（`UserConfig.set_room_password / verify_room_password`），不写 `config.json`；
 - 同步状态：`FileStateStore` 负责状态存储与对账（见[同步逻辑](Sync-Logic)）。
 
-## 五、设计取舍
+## 四、设计取舍
 
 | 决策 | 理由 |
 | --- | --- |
-| 标准版主机裁定 + 转发 | 中心化简单可靠，适合小规模、信任中心场景 |
-| Pro 端间仲裁 + mesh 直连 | 去中心化吞吐优先，主机不成为瓶颈/单点 |
-| 两版不互通 | 架构与同步逻辑完全不同，无法加入同一房间 |
-| Pro 主机离线静默待机 | 不打扰用户，回探恢复后自动回到房间 |
-| Pro 权限只作用于同步 | 投递独立于同步逻辑，权限/模式不干预复制粘贴 |
-| Pro 跨通道互斥让位 | 防止同一文件被两个通道重复投递，收敛确定 |
+| 端间仲裁 + mesh 直连 | 去中心化吞吐优先，主机不成为瓶颈/单点 |
+| 主机离线静默待机 | 不打扰用户，回探恢复后自动回到房间 |
+| 权限只作用于同步 | 投递独立于同步逻辑，权限/模式不干预复制粘贴 |
+| 跨通道互斥让位 | 防止同一文件被两个通道重复投递，收敛确定 |
 
 ---
 
@@ -120,47 +85,7 @@
 
 This page is for developers and describes the overall architecture and key designs of LANSyncBox. For technology choices see [Tech-Stack](Tech-Stack); for sync details see [Sync-Logic](Sync-Logic).
 
-> **Important**: the repository contains two products — **Standard** and **Pro** — with **completely different architectures**:
->
-> - **Standard = centralized**: the host arbitrates files, and all data flows through the host;
-> - **Pro = distributed decentralized**: the host exists only as a privileged management node and never relays data; devices connect end-to-end.
->
-> The two editions are described separately below; do not apply one edition's behavior to the other.
-
-## 1. Standard: Centralized Architecture
-
-### Topology
-
-```text
-              ┌─────────┐
-              │   Host   │  ← single center: arbitrate + relay
-              └────┬────┘
-      ┌────────────┼────────────┐
-      ▼            ▼            ▼
-   End A        End B        End C
-```
-
-- Star topology with the host as the single center;
-- **All file data passes through the host**: sync and delivery between ends are relayed by the host;
-- The host performs **file arbitration**: file add/modify/delete decisions are made by the host.
-
-### Host Responsibilities
-
-- Room creation and member management;
-- File data relay;
-- File arbitration (sync differences settled by the host).
-
-### Host Offline
-
-- **Syncing stops**: data flows through the host, so syncing cannot continue while the host is offline;
-- The room is unavailable while the host is offline and needs the host to recover.
-
-### Use Cases
-
-- Simple, small-scale rooms;
-- Scenarios where the host is the trust center.
-
-## 2. Pro: Distributed Decentralized Architecture
+## 1. Distributed Decentralized Architecture
 
 ### Topology
 
@@ -208,9 +133,9 @@ This page is for developers and describes the overall architecture and key desig
 - Multi-device scenarios prioritizing throughput and decentralization;
 - Trust models where the host is not a single point of dependency.
 
-## 3. Management Mechanisms Shared by Both Editions
+## 2. Management Mechanisms
 
-The following mechanisms exist in both editions and are host-centric:
+The following mechanisms are host-centric:
 
 | Function | Description |
 | --- | --- |
@@ -219,22 +144,20 @@ The following mechanisms exist in both editions and are host-centric:
 | Permissions / modes | Host issues PERM_UPDATE / MODE_SWITCH |
 | Announcements / versions | Host or remote fetch |
 
-Clipboard text delivery differs by edition and is no longer identical: Standard relays it through the host (`CLIPBOARD_DATA`); Pro broadcasts it directly over the mesh (`CLIPBOARD_TEXT_SIGNAL` 0x2C), never via the host.
+Clipboard text delivery is broadcast directly over the mesh (`CLIPBOARD_TEXT_SIGNAL` 0x2C), never relayed by the host.
 
-## 4. Configuration & Persistence
+## 3. Configuration & Persistence
 
 - `config.json`: UI style, dark mode, language, etc. (auto-saved);
 - Room permissions: `UserConfig.get_room_perm / set_room_perm` persist permission levels per room;
 - Room password: only its SHA256 digest is held in memory (`UserConfig.set_room_password / verify_room_password`), never written to `config.json`;
 - Sync state: `FileStateStore` handles state storage and reconciliation (see [Sync-Logic](Sync-Logic)).
 
-## 5. Design Trade-offs
+## 4. Design Trade-offs
 
 | Decision | Rationale |
 | --- | --- |
-| Standard: host arbitrates + relays | Centralized simplicity, fits small trust-center rooms |
-| Pro: end-to-end arbitration + mesh direct | Decentralized throughput first; host is not a bottleneck/single point |
-| The two editions are not interoperable | Architectures and sync logic are fundamentally different |
-| Pro: silent standby on host offline | Non-intrusive; probing recovers automatically |
-| Pro: permissions apply to sync only | Delivery is independent of sync; permissions/modes never block copy-paste |
-| Pro: cross-channel mutex yield | Prevents double delivery of the same file; deterministic convergence |
+| End-to-end arbitration + mesh direct | Decentralized throughput first; host is not a bottleneck/single point |
+| Silent standby on host offline | Non-intrusive; probing recovers automatically |
+| Permissions apply to sync only | Delivery is independent of sync; permissions/modes never block copy-paste |
+| Cross-channel mutex yield | Prevents double delivery of the same file; deterministic convergence |

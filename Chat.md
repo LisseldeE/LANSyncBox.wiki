@@ -1,8 +1,6 @@
-# 私信（Pro）
+# 私信
 
 私信是房间内的**端到端一对一私发**，支持**文本**与**文件**。消息沿网状直连到达目标端，不经主机中转，也不广播给房内其它端。
-
-- 适用版本：**Pro**。
 
 ## 一、发起私信
 
@@ -35,11 +33,9 @@
 
 ---
 
-# Private Chat (Pro)
+# Private Chat
 
 Private chat is an **end-to-end one-to-one** private send within a room, supporting both **text** and **files**. Messages travel over direct mesh links to the target end — never relayed by the host, and never broadcast to other ends in the room.
-
-- Edition: **Pro**.
 
 ## 1. Starting a Chat
 

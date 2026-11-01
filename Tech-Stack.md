@@ -16,18 +16,18 @@
 
 LANSyncBox 分**管理面**与**数据面**两个平面：
 
-- **管理面（主机中心）**：房间创建/加入、成员引导、剪贴板文本广播、公告。标准版数据也经此平面转发。
-- **数据面（mesh 直连）**：文件/图片投递与同步数据端到端 TCP 直连，不经主机。Pro 使用此平面。
+- **管理面（主机中心）**：房间创建/加入、成员引导、剪贴板文本广播、公告。
+- **数据面（mesh 直连）**：文件/图片投递与同步数据端到端 TCP 直连，不经主机。
 
 详见[架构](Architecture)与[同步逻辑](Sync-Logic)。
 
 ## 三、代码结构
 
-> 以 Pro 分支为例，代码结构如下：
+> 代码结构如下：
 
 ```text
-LANSyncBox Pro/
-├── LANSyncBox Pro.py          # 程序入口
+LANSyncBox/
+├── LANSyncBox.py              # 程序入口
 ├── config.py                  # 全局配置与常量
 ├── i18n.py                    # 中英文国际化
 │
@@ -70,7 +70,7 @@ LANSyncBox Pro/
 
 ```python
 class Config:
-    APP_NAME = "LANSyncBox Pro"
+    APP_NAME = "LANSyncBox"
     APP_VERSION = "R1.2.0.0"
     SYNC_LOGIC_VERSION = "26.9C2"   # 连接认证一致性校验依据
     APP_SERIAL = "P2610.WH"
@@ -83,8 +83,8 @@ class Config:
     RETRY_DELAY = 2.0               # 秒
     ROOM_CODE_LENGTH = 6
     SYNC_FOLDER_NAME = "SyncFolder"
-    UPDATE_URL = "https://lisseldee.github.io/version/lansyncboxpro"
-    ANNOUNCEMENT_URL = "https://lisseldee.github.io/announcement/lansyncboxprov2"
+    UPDATE_URL = "https://lansyncbox.com/version/lansyncboxpro"
+    ANNOUNCEMENT_URL = "https://lansyncbox.com/announcement/lansyncboxprov2"
 ```
 
 ```python
@@ -413,7 +413,7 @@ distributor.emit(OP_ADD, file, state)       # 本地事件
 → 差异文件经 SYNC_PULL_REQ 拉取（FileProvider 会话，带 offset 续传）
 ```
 
-**主机离线（Pro）**
+**主机离线**
 
 ```python
 # 连接端静默待机：每 10s 回探主机，无退避
@@ -458,18 +458,18 @@ This page is for developers and describes the technology choices, code structure
 
 LANSyncBox has two planes:
 
-- **Control plane (host-centric)**: room create/join, member guidance, clipboard text broadcast, announcements. Standard's data also flows through this plane.
-- **Data plane (mesh direct)**: file/image delivery and sync data flow end-to-end TCP, not through the host. Used by Pro.
+- **Control plane (host-centric)**: room create/join, member guidance, clipboard text broadcast, announcements.
+- **Data plane (mesh direct)**: file/image delivery and sync data flow end-to-end TCP, not through the host.
 
 See [Architecture](Architecture) and [Sync-Logic](Sync-Logic).
 
 ## 3. Code Structure
 
-> pro branch code structure:
+> code structure:
 
 ```text
-LANSyncBox Pro/
-├── LANSyncBox Pro.py          # entry point
+LANSyncBox/
+├── LANSyncBox.py              # entry point
 ├── config.py                  # global config and constants
 ├── i18n.py                    # zh/en internationalization
 │
@@ -504,7 +504,7 @@ LANSyncBox Pro/
 
 ```python
 class Config:
-    APP_NAME = "LANSyncBox Pro"
+    APP_NAME = "LANSyncBox"
     APP_VERSION = "R1.2.0.0"
     SYNC_LOGIC_VERSION = "26.9C2"   # consistency check on connect
     DEFAULT_PORT = 9527
@@ -740,7 +740,7 @@ distributor.emit(OP_ADD, file, state)
 → diff files pulled via SYNC_PULL_REQ (resumable)
 ```
 
-**Host offline (Pro)**
+**Host offline**
 
 ```python
 # silent standby, probe host every 10s, no backoff

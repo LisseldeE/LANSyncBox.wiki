@@ -2,58 +2,7 @@
 
 本文面向开发者，描述 LANSyncBox 的同步逻辑实现。同步目录由程序固定为 `~/LANSyncBox/SyncFolder/<房间号>`（Windows 为用户主目录，Linux/macOS 同为 `~/LANSyncBox`），创建或加入房间时自动创建。
 
-仓库同时包含**标准版**与 **Pro** 两个产品，同步逻辑按版本分别实现：
-
-- **标准版 = 中心化**：主机裁定文件，全部同步数据经主机转发；
-- **Pro = 分布式去中心化**：端与端直接交换状态与数据，主机不参与同步数据中继。
-
-## 一、标准版：主机裁定
-
-### 同步目录
-
-- 固定路径 `~/LANSyncBox/SyncFolder/<房间号>`，由 `Config.get_room_folder(room_code)` 创建；
-- 不支持手动选择目录；设置页仅能查看占用、清空缓存、打开 SyncFolder 根目录。
-
-### 同步流程
-
-1. **认证**：连接端以 `AUTH_REQ` 上报 `sync_version:room_code:password_hash`，主机校验房间号与密码；
-2. **上报列表**：连接端经 `FILE_LIST_REQ` / `FILE_LIST_RESP` 上报本地文件列表；
-3. **主机比对**：`_compare_file_lists()` 按 `filename / size / mtime` 与主机本地列表比对，判定三类差异：
-   - 主机缺失：主机向连接端请求该文件（`FILE_REQUEST_FORWARD`）；
-   - 连接端缺失或更旧：主机向连接端下发文件；
-   - 连接端更新：主机拉取后以主机版本为权威再下发。
-4. **文件裁定**：对同一文件出现 mtime/size 不一致时，**主机版本胜出**；连接端更新的文件由主机拉取吸收后统一分发。
-5. **差异分发**：主机与连接端之间的文件传输复用同一套流式协议 `FILE_BEGIN` / `FILE_DATA` / `FILE_END`（分块 64KB）；目录用 `DIR_CREATE`，删除用 `DELETE`。
-6. **同步结果**：主机比对完成后回 `SYNC_RESULT`，content `'1'` 表示存在差异（UI 提示"正在补齐差异项"），`'0'` 表示一致（UI 提示"列表一致，无需同步"）。
-
-### 定时与重试
-
-- 定时同步间隔 `SYNC_INTERVAL = 1.0s`（`config.py`）；
-- 传输失败重试 `MAX_RETRY_COUNT = 3`，重试间隔 `RETRY_DELAY = 2.0s`；
-- 手动同步由 UI 按钮触发，模式切换时主机也会广播 `SYNC_REQUEST` 触发各连接端重新上报。
-
-### 删除传播
-
-- 连接端删除文件 → 发送 `DELETE` 到主机 → 主机广播 `FILE_NOTIFY` 通知其余连接端执行删除；
-- 主机删除 → 直接向各连接端下发删除指令。
-
-### 收集模式
-
-- 收集模式属于同步逻辑的一部分：连接端认证成功后发送 `MODE_REQ` 请求当前模式；
-- 只读端（`PERM_UPDATE` 为 `ro`）在收集模式下同样不能提交文件，主机拒绝其上传；
-- 收集的文件落在主机同步列表下对应连接端 IP 的文件夹（`SyncFolder/<房间号>/<连接端IP>`），不广播给其它端。
-
-### 主机离线
-
-- 数据经主机转发，主机离线期间**同步停止**，房间不可用；
-- 连接端进入静默待机，仅提示一次"主机离线，静默待机"，不无限重连刷屏。
-
-### 断点续传
-
-- 标准版同样支持断点续传：传输中断且有真实进度时保留临时文件，恢复后按 `offset` 续传（`fh.seek(offset)`）；
-- 数据路径经主机转发。
-
-## 二、Pro：端到端 mesh
+## 一、端到端 mesh
 
 ### 状态模型
 
@@ -126,24 +75,11 @@ FileState = {
 - 收集同样属于同步逻辑：只读端在收集模式下不能提交内容；
 - 收集的文件存入主机同步列表对应连接端 IP 的文件夹，不广播。
 
-## 三、两版对照
-
-| 维度 | 标准版 | Pro |
-| --- | --- | --- |
-| 拓扑 | 星型，主机唯一中心 | 全 mesh，两两直连 |
-| 数据路径 | 全部经主机转发 | 端到端直连，主机不中继 |
-| 文件裁定 | 主机裁定（主机版本胜出） | 端间四层仲裁（vv→clock→ts→end_id） |
-| 删除 | `DELETE` / `FILE_NOTIFY` 主机广播 | 删除墓碑 `exists=False` 端间传播 |
-| 断点续传 | 支持，经主机转发 | 支持，端到端直连 |
-| 主机离线 | 同步停止，房间不可用 | 静默待机回探，数据面 mesh 不受影响 |
-| 收集模式 | 属同步逻辑，存主机 IP 目录 | 同左 |
-| 同步版本校验 | `SYNC_LOGIC_VERSION` 一致性校验 | 同左 |
-
-## 四、共同要点
+## 二、共同要点
 
 - 同步目录固定，创建/加入房间时自动创建，无需手动选择；
 - 收集模式属于同步逻辑，权限档位（rw/ro）对收集同样生效；
-- 断点续传两版均支持，仅数据路径不同（标准版经主机，Pro 端到端）；
+- 断点续传端到端直连；
 - 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.9C2`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
 
 ---
@@ -152,60 +88,7 @@ FileState = {
 
 This page is for developers and describes how LANSyncBox implements syncing. The sync folder is fixed at `~/LANSyncBox/SyncFolder/<room_code>` (Windows and Linux/macOS both use the home directory), created automatically when creating or joining a room.
 
-The repository contains two products — **Standard** and **Pro** — with different sync implementations:
-
-- **Standard = centralized**: the host arbitrates files, and all sync data flows through the host;
-- **Pro = distributed decentralized**: ends exchange states and data directly; the host never relays sync data.
-
-The two editions are described separately below; do not apply one edition's behavior to the other.
-
-## 1. Standard: Host Arbitration
-
-### Sync Folder
-
-- Fixed path `~/LANSyncBox/SyncFolder/<room_code>`, created by `Config.get_room_folder(room_code)`;
-- Manual selection is not supported; the settings page only shows usage, clears cache, and opens the SyncFolder root.
-
-### Sync Flow
-
-1. **Auth**: the client reports `sync_version:room_code:password_hash` via `AUTH_REQ`; the host validates room and password;
-2. **Report**: the client reports its file list via `FILE_LIST_REQ` / `FILE_LIST_RESP`;
-3. **Compare**: `_compare_file_lists()` diffs against the host's local list by `filename / size / mtime`, classifying:
-   - Host-missing: host requests the file from the client (`FILE_REQUEST_FORWARD`);
-   - Client-missing or older: host pushes the file to the client;
-   - Client-newer: host pulls it, then treats the host copy as authoritative and re-distributes.
-4. **Arbitration**: on an mtime/size mismatch, **the host version wins**; newer client files are absorbed by the host and then distributed uniformly.
-5. **Distribution**: host–client transfers reuse the streaming protocol `FILE_BEGIN` / `FILE_DATA` / `FILE_END` (64KB chunks); directories use `DIR_CREATE`, deletion uses `DELETE`.
-6. **Result**: after comparing, the host replies `SYNC_RESULT`; content `'1'` means there are differences (UI: "补齐差异项"), `'0'` means consistent (UI: "列表一致，无需同步").
-
-### Interval & Retry
-
-- Scheduled sync interval `SYNC_INTERVAL = 1.0s` (`config.py`);
-- Transfer retries `MAX_RETRY_COUNT = 3`, delay `RETRY_DELAY = 2.0s`;
-- Manual sync is triggered by the UI button; on mode switch the host also broadcasts `SYNC_REQUEST` to ask every client to re-report.
-
-### Deletion Propagation
-
-- A client deleting a file sends `DELETE` to the host, which broadcasts `FILE_NOTIFY` so the other clients delete it too;
-- Host-side deletion is pushed to every client directly.
-
-### Collect Mode
-
-- Collect mode is part of the sync logic: after auth the client sends `MODE_REQ` to request the current mode;
-- Read-only ends (`PERM_UPDATE` = `ro`) cannot submit files in collect mode; the host rejects their uploads;
-- Collected files land in the host's per-client folder (`SyncFolder/<room_code>/<client-IP>`), not broadcast to other ends.
-
-### Host Offline
-
-- Data flows through the host, so **syncing stops** while the host is offline and the room is unavailable;
-- The client enters silent standby, prompting once "host offline, silent standby", without spamming reconnect attempts.
-
-### Resume
-
-- Standard also supports resumable transfer: on an interrupted transfer with real progress, the temp file is kept and resumed with `offset` (`fh.seek(offset)`) later;
-- The data path goes through the host.
-
-## 2. Pro: End-to-End Mesh
+## 1. End-to-End Mesh
 
 ### State Model
 
@@ -278,22 +161,9 @@ Only one delivery channel is allowed per end per file:
 - Collect is part of the sync logic: read-only ends cannot submit content in collect mode;
 - Collected files are stored in the host's per-client folder and not broadcast.
 
-## 3. Standard vs Pro
-
-| Dimension | Standard | Pro |
-| --- | --- | --- |
-| Topology | Star, host is the single center | Full mesh, direct links |
-| Data path | All through the host | End-to-end direct; host never relays |
-| File arbitration | Host arbitrates (host version wins) | Four-layer arbitration (vv→clock→ts→end_id) |
-| Deletion | `DELETE` / `FILE_NOTIFY` host broadcast | Tombstone `exists=False` propagated between ends |
-| Resume | Supported, via host | Supported, end-to-end direct |
-| Host offline | Sync stops, room unavailable | Silent standby + probe; mesh data plane unaffected |
-| Collect mode | Part of sync logic; stored in host IP folder | Same |
-| Version check | `SYNC_LOGIC_VERSION` consistency check | Same |
-
-## 4. Common Points
+## 2. Common Points
 
 - The sync folder is fixed and auto-created on room create/join; no manual selection;
 - Collect mode belongs to the sync logic; permission levels (rw/ro) apply to collecting as well;
-- Resumable transfer is supported in both editions; only the data path differs (Standard via host, Pro end-to-end);
+- Resumable transfer runs end-to-end directly;
 - On joining a room only `SYNC_LOGIC_VERSION` (currently `26.9C2`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.

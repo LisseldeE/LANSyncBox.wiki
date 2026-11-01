@@ -2,11 +2,11 @@
 
 本文面向开发者，描述 LANSyncBox 的二进制通信协议。协议为**消息头 + 文件名 + 内容**的定长头流式帧结构，TCP 承载，多线程收发。
 
-协议代码（`Protocol` / `MessageReceiver`）为**两版共享**，帧格式与解析规则完全相同；消息类型按版本划分：
+协议代码（`Protocol` / `MessageReceiver`）的帧格式与解析规则统一；消息类型分组如下：
 
-- **两版共用（0x01–0x1F）**：认证、心跳、文件流式传输（0x0C/0x0D/0x0E）、删除/目录/重命名、同步请求与结果、剪贴板文本广播、权限与模式、延迟探测——数据路径按版本不同（标准版经主机中继，Pro 端到端直连）；
-- **仅 Pro（0x20–0x27、0x29、0x2A–0x31）**：mesh 端间链路——分发信号、状态交换、同步拉取、端身份、对端清单引导/互换、主机信息指示；房间探活帧（0x2A/0x2B，UDP 摸不到时的 TCP 定向确认）；文本投递帧（0x2C，投递全面去中心化）；对端发现帧（0x2D/0x2E，主机仅"介绍一次"，之后各端自发现、自扩散）；私信帧（0x2F/0x30/0x31，房间内端到端私发文本与文件会话，纯加法、旧端静默忽略）；
-- **投递双通道（文本 + 文件通知）**：0x16/0x17 走管理面（主机转发，两版代码均保留处理，兼容旧端）；0x2C（文本）与 0x28（文件通知）为 Pro 的 mesh 直连版本，替换主机转发——Pro 端投递不依赖主机。
+- **通用（0x01–0x1F）**：认证、心跳、文件流式传输（0x0C/0x0D/0x0E）、删除/目录/重命名、同步请求与结果、剪贴板文本广播、权限与模式、延迟探测——数据路径为端到端直连；
+- **mesh 端间链路（0x20–0x27、0x29、0x2A–0x31）**：分发信号、状态交换、同步拉取、端身份、对端清单引导/互换、主机信息指示；房间探活帧（0x2A/0x2B，UDP 摸不到时的 TCP 定向确认）；文本投递帧（0x2C，投递全面去中心化）；对端发现帧（0x2D/0x2E，主机仅"介绍一次"，之后各端自发现、自扩散）；私信帧（0x2F/0x30/0x31，房间内端到端私发文本与文件会话，纯加法、旧端静默忽略）；
+- **投递双通道（文本 + 文件通知）**：0x16/0x17 走管理面（主机转发，代码保留处理以兼容旧端）；0x2C（文本）与 0x28（文件通知）为 mesh 直连版本，替换主机转发，投递不依赖主机。
 
 ## 一、消息帧格式
 
@@ -94,21 +94,21 @@
 | 0x29 | HOST_INFO | 连接端（复用管理监听）→接入的新端 | 主机信息指示：`{host_id, ip, port}`，令接入端把管理连接换接到真主机。接入端拨到复用监听时总先回一条 AUTH_RESP 结论再断开：主机已知→`1`+本帧；主机不可用→`2`（"主机暂不可用，请稍后加入"，瞬时码，接入端不视为永久拒绝、不停重连） |
 | 0x2A | ROOM_PROBE | 探测端→目标端点 | 房间探活请求（content=`sync_version:room_code`，免认证、只回状态，不注册客户端/不写日志） |
 | 0x2B | ROOM_PROBE_RESP | 目标端点→探测端 | 房间探活响应（content=单字符状态码：`1` 在线、`2` 端点存活但主机暂不可用、`3` 非本房间、`4` 同步逻辑版本不匹配）；filename=宿主 end_id（仅 `1` 在线时回带，其余状态为空串；探测端据此判定"宿主即本机"） |
-| 0x2C | CLIPBOARD_TEXT_SIGNAL | 端→网状各直连对端 | 文本投递（filename=`text`，content=utf-8 文本，不经主机，走 mesh 直连）；Pro 端复制文本走此通道，主机仅作为 mesh 对端之一接收 |
+| 0x2C | CLIPBOARD_TEXT_SIGNAL | 端→网状各直连对端 | 文本投递（filename=`text`，content=utf-8 文本，不经主机，走 mesh 直连）；复制文本走此通道，主机仅作为 mesh 对端之一接收 |
 | 0x2D | ROOM_PEER_QUERY | 探测端→房间任一存活端 | 对端查询请求（content=`sync_version:room_code`，免认证、零日志，只回清单，不注册客户端、不下发权限） |
 | 0x2E | ROOM_PEER_LIST | 应答方→探测端 | 对端清单：`{peers:[{end_id, name, ip, mesh_port, mgmt_port, is_host?}]}`，首条为主机条目（`is_host: true`），其余为当前直连快照；用于对端查询（0x2D）应答与探活（0x2A）顺带推送（mesh 建连后的端间互换走 0x25） |
 | 0x2F | CHAT_TEXT | 端→端（mesh 直连） | 私信文本：`{from_id, msg_id, ts, text}`，走网状直连到目标端（不经主机）；文本按明文传输 |
 | 0x30 | CHAT_FILE_OFFER | 端→端（mesh 直连） | 私信文件会话通知：`{from_id, msg_id, session_id, token, files:[{name, size}], host, port, ts, ttl}`；文件字节不进本帧，接收端点击"接收"后按 host/port 直连发送端 `FileProvider`（复用 0x23 通道）拉取；群发时每目标一个独立 `session_id` |
 | 0x31 | CHAT_SESSION_CLOSE | 端→端（mesh 直连） | 私信文件会话失效：`{from_id, session_id, reason}`；发送端退出/撤销会话时下发，令接收端对应条目灰显"已过期" |
 
-### 私信（Pro，房间内端到端私发）
+### 私信（房间内端到端私发）
 
 私信为**纯加法**特性：三型均由 `_dispatch` 通用上抛，旧端无对应分支即静默忽略，因此 `SYNC_LOGIC_VERSION` 保持 `26.9C2` 不提升、混版安全。文本与文件会话元数据走 mesh 直连到目标端（不经主机），文件字节仍由接收端直连发送端 `FileProvider` 拉取（同一套 `FILE_BEGIN/FILE_DATA/FILE_END` 流式传输，仅换 `session_id`/`token`）。
 
 - **独立会话命名空间**：私信会话登记在 `FileProvider.chat_sessions`，与剪贴板（`register_session` 的 `replace_all`）隔离——用户复制文件不会冲掉尚未被对方接收的私信会话；退出房间时随 `preview` 目录一并清空（接收文件落盘于 `preview/.chat/<房间号>/<end_id>/`）。
 - **过期语义**：对端断开、收到 `CHAT_SESSION_CLOSE` 或会话 `ttl` 到期后，接收端未完成的条目灰显"已过期"；已完成/失败条目不受影响。
 
-### 去中心化对端发现（Pro，主机仅"介绍一次"）
+### 去中心化对端发现（主机仅"介绍一次"）
 
 主机只负责首次引导（`MESH_PEER_LIST`/`MESH_PEER_JOIN`），此后各端自行发现与扩散，主机离线不影响对端发现。对端表语义为「此刻活跃直连的快照 + 地址线索/拨号缓存」：清单只作地址线索互换，接收方自行拨号验证，不得解读为"某端在线"；各端只辐射自身直连快照，不传播在线状态，也不使用墓碑（连不上即本地出表，收到线索再拨）。
 
@@ -149,11 +149,11 @@
 
 This page is for developers and describes the binary communication protocol of LANSyncBox. Frames are **fixed-length header + filename + content**, streamed over TCP, with multi-threaded I/O.
 
-The protocol code (`Protocol` / `MessageReceiver`) is **shared by both editions**; framing and parsing rules are identical. Message types are split by edition:
+The protocol code (`Protocol` / `MessageReceiver`) uses unified framing and parsing rules. Message types are grouped as follows:
 
-- **Both editions (0x01–0x1F)**: auth, heartbeat, streaming transfer (0x0C/0x0D/0x0E), delete/dir/rename, sync request & result, clipboard text broadcast, permissions & modes, latency probe — the data path differs by edition (Standard relayed by the host, Pro end-to-end);
-- **Pro only (0x20–0x27, 0x29, 0x2A–0x31)**: mesh inter-end links — distribute signal, state exchange, sync pull, end info, peer list guidance/interchange, host info; the room liveness probe frames (0x2A/0x2B, TCP confirmation when UDP is unreachable); the clipboard text delivery frame (0x2C, delivery fully decentralized); the peer discovery frames (0x2D/0x2E, the host "introduces" once, after which each end discovers and spreads peers on its own); and the private-message frames (0x2F/0x30/0x31, in-room end-to-end private text and file sessions — purely additive, silently ignored by legacy ends);
-- **Delivery has two channels (text + file notify)**: 0x16/0x17 go via the management plane (host-forwarded; both editions keep handling them for old peers); 0x2C (text) and 0x28 (file notify) are Pro's mesh-direct versions replacing host forwarding — Pro delivery does not depend on the host.
+- **General (0x01–0x1F)**: auth, heartbeat, streaming transfer (0x0C/0x0D/0x0E), delete/dir/rename, sync request & result, clipboard text broadcast, permissions & modes, latency probe — the data path is end-to-end direct;
+- **Mesh inter-end links (0x20–0x27, 0x29, 0x2A–0x31)**: distribute signal, state exchange, sync pull, end info, peer list guidance/interchange, host info; the room liveness probe frames (0x2A/0x2B, TCP confirmation when UDP is unreachable); the clipboard text delivery frame (0x2C, delivery fully decentralized); the peer discovery frames (0x2D/0x2E, the host "introduces" once, after which each end discovers and spreads peers on its own); and the private-message frames (0x2F/0x30/0x31, in-room end-to-end private text and file sessions — purely additive, silently ignored by legacy ends);
+- **Delivery has two channels (text + file notify)**: 0x16/0x17 go via the management plane (host-forwarded; handling is kept for legacy peers); 0x2C (text) and 0x28 (file notify) are mesh-direct versions replacing host forwarding, so delivery does not depend on the host.
 
 ## 1. Message Frame Format
 
@@ -241,21 +241,21 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
 | 0x29 | HOST_INFO | connected end (reusing its management listener)→new end | Host info: `{host_id, ip, port}`; directs the new end to switch its management connection to the real host. A new end dialing a reused listener always gets an AUTH_RESP verdict first, then the connection closes: host known→`1`+this frame; host unavailable→`2` ("host temporarily unavailable, join later" — a transient code, so the dialing end does not treat it as a permanent rejection nor stop reconnecting) |
 | 0x2A | ROOM_PROBE | prober→target endpoint | Room liveness probe (content=`sync_version:room_code`; auth-free, status-only, no client registration, no log) |
 | 0x2B | ROOM_PROBE_RESP | target endpoint→prober | Room liveness response (content = one-char state: `1` online, `2` endpoint alive but host unavailable, `3` not this room, `4` sync-logic version mismatch); filename = host end_id (sent only when the state is `1` online, empty string otherwise; the prober uses it to detect "the host is myself") |
-| 0x2C | CLIPBOARD_TEXT_SIGNAL | end→mesh peers | Text delivery (filename=`text`, content=utf-8, via mesh, not the host); Pro text copy uses this channel, with the host receiving as just one mesh peer |
+| 0x2C | CLIPBOARD_TEXT_SIGNAL | end→mesh peers | Text delivery (filename=`text`, content=utf-8, via mesh, not the host); text copy uses this channel, with the host receiving as just one mesh peer |
 | 0x2D | ROOM_PEER_QUERY | prober→any live end in the room | Peer query request (content=`sync_version:room_code`; auth-free, zero-log, list-only, no client registration, no permission push) |
 | 0x2E | ROOM_PEER_LIST | responder→prober | Peer list: `{peers:[{end_id, name, ip, mesh_port, mgmt_port, is_host?}]}`, first entry is the host (`is_host: true`) and the rest are the current direct-link snapshot; used as the peer-query (0x2D) response and pushed alongside the liveness probe (0x2A) (the post-connect end-to-end swap uses 0x25) |
 | 0x2F | CHAT_TEXT | end→end (mesh-direct) | Private text: `{from_id, msg_id, ts, text}`, mesh-direct to the target end (not via the host); text is sent in the clear |
 | 0x30 | CHAT_FILE_OFFER | end→end (mesh-direct) | Private file session notify: `{from_id, msg_id, session_id, token, files:[{name, size}], host, port, ts, ttl}`; file bytes are not in this frame — after the receiver clicks "Receive" it pulls from the sender's `FileProvider` at host/port (reusing the 0x23 channel); a multi-target send uses one independent `session_id` per target |
 | 0x31 | CHAT_SESSION_CLOSE | end→end (mesh-direct) | Private file session invalidation: `{from_id, session_id, reason}`; sent when the sender leaves or revokes the session, greying out the matching receiver entry as "Expired" |
 
-### Private Messages (Pro, in-room end-to-end private send)
+### Private Messages (in-room end-to-end private send)
 
 Private messaging is a **purely additive** feature: all three types are surfaced by the generic `_dispatch` and a legacy end has no branch for them, so they are silently ignored — hence `SYNC_LOGIC_VERSION` stays at `26.9C2` and mix-version safety holds. Text and file-session metadata go mesh-direct to the target end (not via the host), while the file bytes are still pulled by the receiver straight from the sender's `FileProvider` (the same `FILE_BEGIN/FILE_DATA/FILE_END` streaming, only a different `session_id`/`token`).
 
 - **Independent session namespace**: private sessions are registered in `FileProvider.chat_sessions`, isolated from the clipboard (`register_session` with `replace_all`) — a user copying files does not wipe a private session the peer has not yet received; it is cleared together with the `preview` directory on leaving the room (received files land in `preview/.chat/<room_code>/<end_id>/`).
 - **Expiry semantics**: after the peer disconnects, a `CHAT_SESSION_CLOSE` arrives, or the session `ttl` lapses, the receiver's unfinished entries grey out as "Expired"; completed/failed entries are unaffected.
 
-### Decentralized Peer Discovery (Pro, host "introduces" once only)
+### Decentralized Peer Discovery (host "introduces" once only)
 
 The host only does the first-time guidance (`MESH_PEER_LIST`/`MESH_PEER_JOIN`); afterwards each end discovers and spreads peers on its own, so peer discovery keeps working when the host is offline. The peer table means "a snapshot of the currently active direct links + an address-hint/dial cache": a list is only an address-hint swap, the receiver dials to verify, and it must not be read as "that end is online"; each end spreads only its own direct-link snapshot, with no online-state propagation and no tombstones (unreachable ends drop out locally and get dialed again when a hint arrives).
 

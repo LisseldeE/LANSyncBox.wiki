@@ -1,6 +1,6 @@
 # 常见问题 FAQ
 
-本页汇总使用过程中的高频疑问。标准版与 Pro 的差异见 [首页](Home) 的「版本说明」。
+本页汇总使用过程中的高频疑问。
 
 ## 一、安装与版本
 
@@ -12,12 +12,6 @@ Windows 与 Linux。
 
 **需要管理员权限运行吗？需要设置开机自启吗？**
 普通用户权限即可运行；程序不提供开机自启。
-
-**标准版与 Pro 有什么区别？**
-两版的同步逻辑不同：标准版为中心化同步，文件数据经主机转发；Pro 为去中心化端到端直连（mesh），并在同步之上提供投递、收集模式与权限管理。详见[首页](Home)的对照表。
-
-**标准版与 Pro 可以加入同一个房间吗？**
-不可以。两版采用完全不同的房间验证与同步逻辑，无法互通，同一房间内的设备需使用同一版本。
 
 ## 二、房间与连接
 
@@ -31,7 +25,7 @@ Windows 与 Linux。
 局域网环境可能受多级路由器、AP 隔离等限制，导致部分网络下无法扫描到房间或无法加入。遇到该情况请依次确认：两端设备连接在同一路由器 / 同一局域网；防火墙已放行本程序所需通信（首次运行时若弹出防火墙提示，请选择允许）。如遇此类情况可尝试手动指定IP。加入过的房间号会保留在历史记录中，若曾手动指定 IP 成功连接，该 IP 也会一并保留，便于再次加入。
 
 **主机离线后会怎样？**
-两版表现不同：标准版数据经主机转发，主机离线期间无法继续同步；Pro 的连接端进入静默待机，每 10 秒自动回探主机，并保持主机最后下发的只读权限，已连接设备间的数据面直连不受影响。
+连接端进入静默待机，每 10 秒自动回探主机，并保持主机最后下发的只读权限，已连接设备间的数据面直连不受影响。
 
 **加入房间时被拒绝？**
 通常为同步逻辑版本号或密码不匹配。请将各端升级至同一最新版本后重试。
@@ -59,7 +53,7 @@ Windows 与 Linux。
 **多台设备同时修改同一个文件会怎样？**
 依据版本向量、逻辑时钟、时间戳、设备标识进行分层仲裁，最终各端收敛为一致状态，不丢文件、不重复。
 
-## 四、投递与剪贴板（Pro）
+## 四、投递与剪贴板
 
 **投递需要满足什么条件？**
 需在同一房间，且接收端在线。接收端离线时无法送达。
@@ -93,9 +87,9 @@ Windows 与 Linux。
 
 # FAQ (English)
 
-This page collects frequently asked questions. For differences between Standard and Pro, see the "Editions" section on the [Home](Home) page.
+This page collects frequently asked questions.
 
-## 1. Installation and Editions
+## 1. Installation
 
 **Which operating systems are supported?**
 Windows and Linux.
@@ -105,12 +99,6 @@ No. This project is free and open source under the GNU GPL v3 license.
 
 **Does it require administrator rights or auto-start on boot?**
 It runs with normal user privileges; there is no auto-start on boot.
-
-**What is the difference between Standard and Pro?**
-Their sync logic differs: Standard uses centralized sync, forwarding file data through the host; Pro uses decentralized end-to-end direct connections (mesh) and adds delivery, collection mode, and permission control on top of syncing. See the comparison table on the [Home](Home) page.
-
-**Can Standard and Pro join the same room?**
-No. The two editions use completely different room-verification and sync logic, cannot interoperate; devices in the same room must run the same edition.
 
 ## 2. Rooms and Connections
 
@@ -124,7 +112,7 @@ Yes, the password is optional. You may set one when creating a room, and other d
 A LAN environment may be limited by multi-level routers, AP isolation, and similar conditions, so in some networks the room cannot be discovered or joined. In that case, check the following in order: both devices are connected to the same router / same LAN; the firewall allows the program's traffic (if a firewall prompt appears on first run, choose Allow). If the problem persists, try manually specifying the IP address of the other device. Rooms you have joined are kept in the history list; if you once connected by manually specifying an IP, that IP is kept as well for easier re-joining.
 
 **What happens when the host goes offline?**
-It differs by edition: Standard forwards data through the host, so syncing cannot continue while the host is offline; Pro connected ends enter silent standby, probe the host every 10 seconds, and keep the read-only permission last issued by the host, while direct data-plane links between connected devices stay unaffected.
+Connected ends enter silent standby, probe the host every 10 seconds, and keep the read-only permission last issued by the host, while direct data-plane links between connected devices stay unaffected.
 
 **Joining is rejected. Why?**
 Usually a sync logic version mismatch or password version mismatch. Upgrade all devices to the same latest version and retry.
@@ -152,7 +140,7 @@ It resumes automatically without starting over (up to 3 attempts).
 **What happens when several devices modify the same file at once?**
 Layered arbitration runs through version vectors, logical clocks, timestamps, and device identifiers; all ends eventually converge to a consistent state, with nothing lost or duplicated.
 
-## 4. Delivery and Clipboard (Pro)
+## 4. Delivery and Clipboard
 
 **What are the requirements for delivery?**
 Same room, and the receiving device must be online. It cannot be delivered while the receiver is offline.

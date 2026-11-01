@@ -18,8 +18,7 @@
 ## 二、适用范围
 
 - 同步：目录文件增量传输；
-- 投递：经胶囊栏投递的文件（图片 / 文件）；
-- 标准版与 Pro 均支持。
+- 投递：经胶囊栏投递的文件（图片 / 文件）。
 
 ## 三、用户需要做什么
 
@@ -34,9 +33,6 @@
 
 **手动取消算中断吗？**
 主动取消（接收端取消）会结束本次传输并清理临时文件，不属于可续传的中断。
-
-**标准版没有去中心化，也能续传吗？**
-能。断点续传是传输层机制，与数据路径（经主机转发 / 端到端直连）无关，两版均具备。
 
 ---
 
@@ -60,8 +56,7 @@ Resumable transfer applies to file transfer (sync and delivery). When a transfer
 ## 2. Scope
 
 - Sync: incremental transfer of directory files;
-- Delivery: files delivered via the capsule bar (images / files);
-- Supported by both Standard and Pro.
+- Delivery: files delivered via the capsule bar (images / files).
 
 ## 3. What You Need to Do
 
@@ -76,6 +71,3 @@ After the transfer completes or fails and is cleaned up, temporary files are rem
 
 **Does manual cancellation count as interruption?**
 No. A manual cancel (by the receiver) ends the transfer and cleans up the temporary file; it is not a resumable interruption.
-
-**Standard is not decentralized — can it still resume?**
-Yes. Resumable transfer is a transport-layer mechanism, unrelated to the data path (via the host / end-to-end direct); both editions support it.

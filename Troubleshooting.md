@@ -18,18 +18,17 @@
 
 **处理步骤**：
 1. 将所有设备升级到同一最新版本；
-2. 确认输入的房间密码正确（密码区分大小写）；
-3. 若为标准版 / Pro 混用，注意两版无法互通，需统一版本。
+2. 确认输入的房间密码正确（密码区分大小写）。
 
 ## 三、同步没有更新
 
 **症状**：一端新增 / 修改 / 删除文件，另一端没有变化。
 
-**可能原因**：文件未放入同步目录；主机离线（标准版无法同步）；设备未加入同一房间；对端同步逻辑版本不一致。
+**可能原因**：文件未放入同步目录；主机离线；设备未加入同一房间；对端同步逻辑版本不一致。
 
 **处理步骤**：
 1. 确认文件位于同步列表中；
-2. 确认主机在线（标准版依赖主机转发；Pro 主机离线时已有设备间仍可同步）；
+2. 确认主机在线（主机离线时房间管理与新端加入受阻，已连接设备间仍可同步）；
 3. 确认所有设备在同一房间、同一版本；
 4. 等待数秒后再次查看（实时事件 + 周期对账，一般数秒内收敛）。
 
@@ -52,8 +51,7 @@
 **可能原因**：主机退出 / 断网。
 
 **处理步骤**：
-1. 标准版：数据经主机转发，主机离线期间无法继续同步，主机离线断开房间将作废。
-2. Pro：连接端进入静默待机，每 10 秒自动回探主机；期间保持主机最后下发的权限，已连接设备间的数据面直连不受影响，无需处理。
+连接端进入静默待机，每 10 秒自动回探主机；期间保持主机最后下发的权限，已连接设备间的数据面直连不受影响，无需处理。
 
 ## 六、已删除文件在其他设备复活
 
@@ -95,18 +93,17 @@ This page walks through problems as "symptom → possible causes → steps". Con
 
 **Steps**:
 1. Upgrade all devices to the same latest version;
-2. Verify the room password is correct (case-sensitive);
-3. Note that Standard and Pro cannot interoperate in one room — use the same edition.
+2. Verify the room password is correct (case-sensitive).
 
 ## 3. Sync Is Not Updating
 
 **Symptom**: files added / modified / deleted on one end do not show up on the other.
 
-**Possible causes**: files not in the sync folder; host offline (Standard cannot sync); devices not in the same room; sync logic version mismatch.
+**Possible causes**: files not in the sync folder; host offline; devices not in the same room; sync logic version mismatch.
 
 **Steps**:
 1. Confirm files are in the sync list;
-2. Confirm the host is online (Standard relies on the host; Pro can still sync between existing devices with the host offline);
+2. Confirm the host is online (with the host offline, room management and joining new ends are blocked, while connected devices can still sync);
 3. Confirm all devices are in the same room and on the same version;
 4. Wait a few seconds and check again (real-time events plus periodic reconciliation usually converge within seconds).
 
@@ -129,8 +126,7 @@ This page walks through problems as "symptom → possible causes → steps". Con
 **Possible causes**: host exited or lost network.
 
 **Steps**:
-1. Standard: data flows through the host, so syncing cannot continue until the host is online; if the host is offline, the room is invalidated.
-2. Pro: connected ends enter silent standby and probe the host every 10 seconds; they keep the permission last issued by the host, and direct data-plane links between connected devices stay unaffected — no action needed.
+Connected ends enter silent standby and probe the host every 10 seconds; they keep the permission last issued by the host, and direct data-plane links between connected devices stay unaffected — no action needed.
 
 ## 6. A Deleted File Resurrects on Other Devices
 
