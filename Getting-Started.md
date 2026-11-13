@@ -4,9 +4,11 @@
 
 ## 一、安装
 
-支持 Windows 与 Linux 双平台。
+支持 Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）三个平台。
 
-- **Windows**：打开微软应用商店，搜索 `LANSyncBox`，点击安装。
+- **Windows**：下载 `LANSyncBox_Setup.exe` 运行安装，或在微软应用商店搜索 `LANSyncBox` 点击安装。
+- **Linux**：下载 `.deb` 安装包后执行 `sudo apt install -y ./lansyncbox_*.deb`。
+- **macOS（Apple Silicon）**：下载 `LANSyncBox_arm64.dmg`，将 `LANSyncBox.app` 拖入「应用程序」。应用未经 Apple 签名与公证，首次启动会被系统拦截，请右键点击应用选择「打开」，或前往「系统设置 → 隐私与安全性」点击「仍要打开」。
 - **GitHub Releases**：访问 <https://github.com/LisseldeE/LANSyncBox/blob/main/downloadwizard/zh_cn.md>，下载对应平台安装包，按提示完成安装。
 
 ## 二、创建房间
@@ -23,7 +25,7 @@
 
 ## 四、同步目录
 
-- 同步目录由程序固定，无需手动选择：位于用户主目录下的 `LANSyncBox/SyncFolder/<房间号>`（Windows 为 `C:\Users\<用户名>\LANSyncBox\SyncFolder\<房间号>`，Linux 为 `~/LANSyncBox/SyncFolder/<房间号>`）。
+- 同步目录由程序固定，无需手动选择：位于用户主目录下的 `LANSyncBox/SyncFolder/<房间号>`（Windows 为 `C:\Users\<用户名>\LANSyncBox\SyncFolder\<房间号>`，Linux 为 `~/LANSyncBox/SyncFolder/<房间号>`，macOS 为 `~/LANSyncBox/SyncFolder/<房间号>`）。
 - 创建或加入房间时，该目录会自动创建，列表内文件由同步程序管理，无需手动操作。
 - 在「设置」中可查看各房间目录的占用情况并清空缓存，或直接打开 `SyncFolder` 根目录。
 - 注意：接收投递的文件（Linux 端点击「接收」）会单独询问保存位置，与上述同步目录无关。
@@ -47,7 +49,7 @@
 | 操作 | 说明 |
 | --- | --- |
 | 同步列表文件添加 | 拖拽文件至同步界面列表区域，文件将自动开始同步 |
-| 跨设备复制粘贴 | 在设备 A 复制（Ctrl+C），在设备 B 粘贴（Ctrl+V） |
+| 跨设备复制粘贴 | 在设备 A 复制，在设备 B 粘贴（Windows / Linux 为 `Ctrl+C` / `Ctrl+V`，macOS 为 `Cmd+C` / `Cmd+V`） |
 | 私信 | 向指定端私发文本或文件，不经主机中转 |
 | 快捷添加 | 将文件拖到顶部工具条，快速加入同步列表 |
 | 收集模式 | 连接端单向提交共享，不反向广播到其它设备 |
@@ -65,9 +67,11 @@ This page covers installing LANSyncBox, setting up a room, and performing your f
 
 ## 1. Installation
 
-Supported on Windows and Linux.
+Supported on Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 
-- **Windows**: open Microsoft Store, search for `LANSyncBox`, and click Install.
+- **Windows**: download and run the `LANSyncBox_Setup.exe` installer, or open Microsoft Store, search for `LANSyncBox`, and click Install.
+- **Linux**: download the `.deb` package and run `sudo apt install -y ./lansyncbox_*.deb`.
+- **macOS (Apple Silicon)**: download `LANSyncBox_arm64.dmg` and drag `LANSyncBox.app` into Applications. The app is not signed or notarized by Apple, so the first launch is blocked — right-click the app and choose Open, or go to System Settings → Privacy & Security and click "Open Anyway".
 - **GitHub Releases**: visit <https://github.com/LisseldeE/LANSyncBox/blob/main/downloadwizard/en.md>, download the installer for your platform, and follow the on-screen instructions.
 
 ## 2. Create a Room
@@ -84,7 +88,7 @@ Supported on Windows and Linux.
 
 ## 4. Sync Folder
 
-- The sync folder is fixed by the program; no manual selection is required. It lives under your home directory: `LANSyncBox/SyncFolder/<room-number>` (on Windows, `C:\Users\<username>\LANSyncBox\SyncFolder\<room-number>`; on Linux, `~/LANSyncBox/SyncFolder/<room-number>`).
+- The sync folder is fixed by the program; no manual selection is required. It lives under your home directory: `LANSyncBox/SyncFolder/<room-number>` (on Windows, `C:\Users\<username>\LANSyncBox\SyncFolder\<room-number>`; on Linux and macOS, `~/LANSyncBox/SyncFolder/<room-number>`).
 - The folder is created automatically when you create or join a room. Files in the folder are managed by the sync program, and should not be manually modified.
 - In Settings you can view the size of each room folder, clear its cache, or open the `SyncFolder` root directly.
 - Note: received delivery files (via "Receive" on Linux) prompt for a separate save location, unrelated to the sync folder above.
@@ -108,7 +112,7 @@ The endpoint list shows a **nickname** instead of the IP, making devices easy to
 | Operation | Description |
 | --- | --- |
 | Add file to sync list | Drag a file onto the sync list area to start syncing it |
-| Cross-device copy & paste | Copy (Ctrl+C) on device A, paste (Ctrl+V) on device B |
+| Cross-device copy & paste | Copy on device A, paste on device B (Ctrl+C / Ctrl+V on Windows / Linux, Cmd+C / Cmd+V on macOS) |
 | Private chat | Send text or files privately to a specific end, never relayed by the host |
 | Quick add | Drag a file onto the top toolbar to add it to the sync list |
 | Collection mode | Connected clients submit one-way, without broadcasting back to other devices |

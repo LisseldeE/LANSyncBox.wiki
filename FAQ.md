@@ -5,7 +5,7 @@
 ## 一、安装与版本
 
 **支持哪些操作系统？**
-Windows 与 Linux。
+Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）。
 
 **需要付费吗？**
 不需要。本项目免费、开源，使用 GNU GPL v3 许可证。
@@ -36,13 +36,13 @@ Windows 与 Linux。
 ## 三、同步
 
 **同步的是哪个目录？**
-同步目录由程序固定，位于用户主目录下：`LANSyncBox/SyncFolder/<房间号>`（Windows 为 `C:\Users\<用户名>\LANSyncBox\SyncFolder\<房间号>`，Linux 为 `~/LANSyncBox/SyncFolder/<房间号>`）。创建或加入房间时自动创建，无需手动选择。
+同步目录由程序固定，位于用户主目录下：`LANSyncBox/SyncFolder/<房间号>`（Windows 为 `C:\Users\<用户名>\LANSyncBox\SyncFolder\<房间号>`，Linux 与 macOS 为 `~/LANSyncBox/SyncFolder/<房间号>`）。创建或加入房间时自动创建，无需手动选择。
 
 **在一台设备上删除文件，会同步到其它设备吗？**
 会。删除操作会传播到同房间的其它设备，各端对应文件一并删除，请谨慎操作。
 
 **传输是否加密？**
-局域网环境下传输未加密，房间密码仅用于加入验证。建议仅在可信的局域网中使用。
+加密。自 R1.2.2.0 起，全部 TCP 链路（房间控制、端间直连、文件传输、私信）均为 TLS 1.2 及以上加密，握手失败直接断开、不回退明文。设备使用自签证书并以 TOFU 指纹固定，每条连接另做私钥签名校验；房间密码仍只用于加入验证。
 
 **有文件大小限制吗？**
 程序未设置硬性大小上限，实际传输能力受磁盘空间与网络带宽影响。
@@ -59,10 +59,10 @@ Windows 与 Linux。
 需在同一房间，且接收端在线。接收端离线时无法送达。
 
 **在一台设备复制文本，另一端怎么获取？**
-文本会被写入各端系统剪贴板，直接在目标设备的任意位置粘贴（Ctrl+V）即可。
+文本会被写入各端系统剪贴板，直接在目标设备的任意位置粘贴即可（Windows / Linux 为 `Ctrl+V`，macOS 为 `Cmd+V`）。
 
 **复制图片或文件呢？**
-图片、文件等内容通过胶囊栏投递传输，Windows系统可在需要接收的位置按下 `Ctrl+V` 快捷键执行接收，Linux系统则通过点击胶囊栏中接收按钮，选择保存位置完成文件接收。
+图片、文件等内容通过胶囊栏投递传输，Windows 系统可在需要接收的位置按下 `Ctrl+V` 快捷键执行接收；Linux 与 macOS 则在胶囊栏中点击接收按钮，选择保存位置完成文件接收。
 
 **粘贴没有反应？**
 请确认接收端在线、与发送端处于同一房间，且投递已完成。
@@ -92,7 +92,7 @@ This page collects frequently asked questions.
 ## 1. Installation
 
 **Which operating systems are supported?**
-Windows and Linux.
+Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 
 **Is it paid?**
 No. This project is free and open source under the GNU GPL v3 license.
@@ -123,13 +123,13 @@ There is no hard limit; the practical scale depends on LAN bandwidth and device 
 ## 3. Sync
 
 **Which folder is synced?**
-The sync folder is fixed by the program, under your home directory: `LANSyncBox/SyncFolder/<room-number>` (on Windows, `C:\Users\<username>\LANSyncBox\SyncFolder\<room-number>`; on Linux, `~/LANSyncBox/SyncFolder/<room-number>`). It is created automatically when you create or join a room; no manual selection is needed.
+The sync folder is fixed by the program, under your home directory: `LANSyncBox/SyncFolder/<room-number>` (on Windows, `C:\Users\<username>\LANSyncBox\SyncFolder\<room-number>`; on Linux and macOS, `~/LANSyncBox/SyncFolder/<room-number>`). It is created automatically when you create or join a room; no manual selection is needed.
 
 **If I delete a file on one device, will it be deleted on the others?**
 Yes. Deletions propagate to the other devices in the same room, and the file is removed on each of them. Please be careful.
 
 **Is the transfer encrypted?**
-Transfers are not encrypted in a LAN environment; the room password is used only for join verification. Using it only on a trusted LAN is recommended.
+Yes. Since R1.2.2.0 every TCP link (room control, peer-to-peer, file transfer, and private chat) is encrypted with TLS 1.2 or above; a failed handshake is dropped and never downgraded to plaintext. Devices use self-signed certificates pinned by TOFU fingerprint, and each connection additionally verifies a private-key signature. The room password is still used only for join verification.
 
 **Is there a file size limit?**
 There is no hard size limit in the program; practical capability depends on disk space and network bandwidth.
@@ -146,10 +146,10 @@ Layered arbitration runs through version vectors, logical clocks, timestamps, an
 Same room, and the receiving device must be online. It cannot be delivered while the receiver is offline.
 
 **I copied text on one device — how do I get it on another?**
-The text is written to the system clipboard on each device; simply paste (Ctrl+V) anywhere on the target device.
+The text is written to the system clipboard on each device; simply paste anywhere on the target device (Ctrl+V on Windows / Linux, Cmd+V on macOS).
 
 **What about images or files?**
-Images, files, and other content are transferred via the capsule bar. On Windows, you can press `Ctrl+V` at the desired destination to receive them, while on Linux, you can click the receive button in the capsule bar and select a save location to complete the file transfer.
+Images, files, and other content are transferred via the capsule bar. On Windows, press `Ctrl+V` at the desired destination to receive them; on Linux and macOS, click the receive button in the capsule bar and select a save location.
 
 **Pasting does nothing. Why?**
 Check that the receiver is online, in the same room as the sender, and that the delivery has completed.

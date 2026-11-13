@@ -8,8 +8,9 @@
 | --- | --- |
 | 语言 | Python 3 |
 | 界面 | PySide6（Qt 6），全自绘控件 |
-| 剪贴板监听 | Windows 用 comtypes；Linux 用 Qt 平台接口 |
+| 剪贴板监听 | 各平台统一用 Qt 剪贴板接口（`QClipboard.dataChanged` + 内容哈希防回环） |
 | 网络 | 原生 socket（TCP），多线程 + 阻塞 I/O |
+| 传输加密 | 全链路 TLS 1.2+（自签证书 + TOFU 指纹固定 + 每连接签名） |
 | 传输协议 | 自研二进制协议（见[协议](Protocol)） |
 
 ## 二、架构分层
@@ -37,6 +38,8 @@ LANSyncBox/
 │   ├── client.py              # 连接端 SyncClient
 │   ├── mesh.py                # 数据面 MeshManager（端间直连）
 │   ├── discovery.py           # 局域网发现与去重
+│   ├── tls_transport.py       # 全链路 TLS 传输层（自签证书、TLS 1.2+、不回退明文）
+│   ├── identity.py            # 设备身份校验（TOFU 指纹固定 + 每连接签名）
 │   └── file_provider.py       # 文件端到端服务 FileProvider
 │
 ├── sync/                      # 同步逻辑
@@ -71,9 +74,9 @@ LANSyncBox/
 ```python
 class Config:
     APP_NAME = "LANSyncBox"
-    APP_VERSION = "R1.2.0.0"
-    SYNC_LOGIC_VERSION = "26.9C2"   # 连接认证一致性校验依据
-    APP_SERIAL = "P2610.WH"
+    APP_VERSION = "R1.2.3.0"
+    SYNC_LOGIC_VERSION = "26.11C1"   # 连接认证一致性校验依据
+    APP_SERIAL = "P2611.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536             # 64KB
@@ -83,8 +86,8 @@ class Config:
     RETRY_DELAY = 2.0               # 秒
     ROOM_CODE_LENGTH = 6
     SYNC_FOLDER_NAME = "SyncFolder"
-    UPDATE_URL = "https://lansyncbox.com/version/lansyncboxpro"
-    ANNOUNCEMENT_URL = "https://lansyncbox.com/announcement/lansyncboxprov2"
+    UPDATE_URL = "https://lansyncbox.com/version/lansyncboxpro"    # 文件名沿用旧名，旧客户端仍按此路径拉取
+    ANNOUNCEMENT_URL = "https://lansyncbox.com/announcement/lansyncbox"
 ```
 
 ```python
@@ -109,7 +112,10 @@ PERM_UPDATE=0x1E  PERM_ACK=0x1F
 DISTRIBUTE_SIGNAL=0x20  FILE_STATE_REQ=0x21  FILE_STATE_RESP=0x22
 SYNC_PULL_REQ=0x23  END_INFO=0x24  MESH_PEER_LIST=0x25
 MESH_PEER_JOIN=0x26  MESH_PEER_LEAVE=0x27  CLIPBOARD_NOTIFY_SIGNAL=0x28
-HOST_INFO=0x29
+HOST_INFO=0x29  ROOM_PROBE=0x2A  ROOM_PROBE_RESP=0x2B
+CLIPBOARD_TEXT_SIGNAL=0x2C  ROOM_PEER_QUERY=0x2D  ROOM_PEER_LIST=0x2E
+CHAT_TEXT=0x2F  CHAT_FILE_OFFER=0x30  CHAT_SESSION_CLOSE=0x31
+IDENTITY_CHALLENGE=0x32  IDENTITY_PROOF=0x33  IDENTITY_OK=0x34
 ```
 
 `Protocol` 全部为静态方法，供网络层直接调用：
@@ -435,7 +441,7 @@ distributor.emit(OP_ADD, file, state)       # 本地事件
 
 ## 七、平台与许可
 
-- 平台：Windows / Linux；
+- 平台：Windows（x64）/ Linux（x64）/ macOS（ARM64）；
 - 许可：GNU GPL v3，免费开源。
 
 ---
@@ -450,8 +456,9 @@ This page is for developers and describes the technology choices, code structure
 | --- | --- |
 | Language | Python 3 |
 | UI | PySide6 (Qt 6), all custom widgets |
-| Clipboard | comtypes on Windows; Qt platform APIs on Linux |
+| Clipboard | Qt clipboard API on all platforms (`QClipboard.dataChanged` + content hashing against loops) |
 | Networking | Native sockets (TCP), multi-threaded blocking I/O |
+| Transport encryption | Full-link TLS 1.2+ (self-signed cert + TOFU pinning + per-connection signature) |
 | Protocol | Custom binary protocol (see [Protocol](Protocol)) |
 
 ## 2. Architecture Layers
@@ -479,6 +486,8 @@ LANSyncBox/
 │   ├── client.py              # connected end SyncClient
 │   ├── mesh.py                # data-plane MeshManager
 │   ├── discovery.py           # LAN discovery & dedup
+│   ├── tls_transport.py       # full-link TLS transport (self-signed cert, TLS 1.2+, no plaintext fallback)
+│   ├── identity.py            # device identity (TOFU pinning + per-connection signature)
 │   └── file_provider.py       # end-to-end file service FileProvider
 │
 ├── sync/
@@ -505,8 +514,8 @@ LANSyncBox/
 ```python
 class Config:
     APP_NAME = "LANSyncBox"
-    APP_VERSION = "R1.2.0.0"
-    SYNC_LOGIC_VERSION = "26.9C2"   # consistency check on connect
+    APP_VERSION = "R1.2.3.0"
+    SYNC_LOGIC_VERSION = "26.11C1"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
     MAX_FILE_SIZE = 1GB
@@ -534,7 +543,10 @@ PERM_UPDATE=0x1E  PERM_ACK=0x1F
 DISTRIBUTE_SIGNAL=0x20  FILE_STATE_REQ=0x21  FILE_STATE_RESP=0x22
 SYNC_PULL_REQ=0x23  END_INFO=0x24  MESH_PEER_LIST=0x25
 MESH_PEER_JOIN=0x26  MESH_PEER_LEAVE=0x27  CLIPBOARD_NOTIFY_SIGNAL=0x28
-HOST_INFO=0x29
+HOST_INFO=0x29  ROOM_PROBE=0x2A  ROOM_PROBE_RESP=0x2B
+CLIPBOARD_TEXT_SIGNAL=0x2C  ROOM_PEER_QUERY=0x2D  ROOM_PEER_LIST=0x2E
+CHAT_TEXT=0x2F  CHAT_FILE_OFFER=0x30  CHAT_SESSION_CLOSE=0x31
+IDENTITY_CHALLENGE=0x32  IDENTITY_PROOF=0x33  IDENTITY_OK=0x34
 ```
 
 All `Protocol` methods are static:
@@ -762,5 +774,5 @@ distributor.emit(OP_ADD, file, state)
 
 ## 7. Platforms & License
 
-- Platforms: Windows / Linux;
+- Platforms: Windows (x64) / Linux (x64) / macOS (ARM64);
 - License: GNU GPL v3, free and open source.

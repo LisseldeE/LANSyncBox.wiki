@@ -54,7 +54,8 @@ FileState = {
 - 差异文件经 `SYNC_PULL_REQ` 发起端到端拉取，请求体携带 `offset` 字段；
 - 发送端 `_stream_file()` 解析 `offset` 后 `fh.seek(offset)` 从断点续发；
 - 接收端 `pull_file()`：临时文件前缀 `.tcp_`、后缀 `.part`，中断且有真实进度时保留临时文件，下次带 `offset` 重连续传，最多 `MAX_RESUME_ATTEMPTS = 3` 次，用尽后 UI 轻提示"未完成，可手动重试"；
-- 拉取会话空闲 `PULL_IDLE_TIMEOUT = 30.0s` 后回收；并发拉取受 `PULL_CONCURRENCY` 限制。
+- 拉取会话空闲 `PULL_IDLE_TIMEOUT = 30.0s` 后回收；并发拉取受 `PULL_CONCURRENCY` 限制；
+- **在途拉取去重**：同一文件的重复拉取按内容版本裁决——本端已持有该版本字节（`bytes_clock == clock` 且与候选的 `clock / ts` 一致）且磁盘存在时直接跳过，避免新端加入或回归端被多个对端各拉一次。
 
 ### 跨通道互斥
 
@@ -66,7 +67,7 @@ FileState = {
 
 ### 主机离线
 
-- 连接端进入**静默待机**：每 10 秒回探主机一次，不叠加退避；
+- 连接端进入**静默待机**：每 10 秒回探主机一次；若刚挂上即被断开（存活不足 2 秒）连续 3 次，暂停 10 秒再试，避免无间隔重连空转；
 - 权限保持主机最后下发的档位（只读不放松）；
 - 已连接设备间的**数据面 mesh 直连不受影响**：状态交换、对账、差异拉取继续执行。
 
@@ -80,13 +81,13 @@ FileState = {
 - 同步目录固定，创建/加入房间时自动创建，无需手动选择；
 - 收集模式属于同步逻辑，权限档位（rw/ro）对收集同样生效；
 - 断点续传端到端直连；
-- 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.9C2`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
+- 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.11C1`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
 
 ---
 
 # Sync Logic (English)
 
-This page is for developers and describes how LANSyncBox implements syncing. The sync folder is fixed at `~/LANSyncBox/SyncFolder/<room_code>` (Windows and Linux/macOS both use the home directory), created automatically when creating or joining a room.
+This page is for developers and describes how LANSyncBox implements syncing. The sync folder is fixed: `C:\Users\<username>\LANSyncBox\SyncFolder\<room_code>` on Windows, and `~/LANSyncBox/SyncFolder/<room_code>` on Linux and macOS; it is created automatically when creating or joining a room.
 
 ## 1. End-to-End Mesh
 
@@ -140,7 +141,8 @@ The same rule is applied in `Distributor._apply()` when applying remote signals 
 - Diff files are pulled end-to-end via `SYNC_PULL_REQ`, whose body carries an `offset` field;
 - The sender `_stream_file()` parses `offset` and calls `fh.seek(offset)` to resume;
 - The receiver `pull_file()` uses temp files prefixed `.tcp_` and suffixed `.part`; on an interrupted transfer with real progress the temp file is kept and reconnected with `offset`, up to `MAX_RESUME_ATTEMPTS = 3`; when exhausted, the UI shows a light hint "incomplete, retry manually";
-- Idle pull sessions are reaped after `PULL_IDLE_TIMEOUT = 30.0s`; concurrent pulls are capped by `PULL_CONCURRENCY`.
+- Idle pull sessions are reaped after `PULL_IDLE_TIMEOUT = 30.0s`; concurrent pulls are capped by `PULL_CONCURRENCY`;
+- **In-flight pull dedup**: duplicate pulls of the same file are settled by content version — if this end already holds that version's bytes (`bytes_clock == clock` and the candidate's `clock / ts` match) and the file exists on disk, the pull is skipped, so a newly joined or returning end is not pulled once by every peer.
 
 ### Cross-Channel Mutex
 
@@ -152,7 +154,7 @@ Only one delivery channel is allowed per end per file:
 
 ### Host Offline
 
-- Connected ends enter **silent standby**: probing the host every 10 seconds, no backoff;
+- Connected ends enter **silent standby**: probe the host every 10 seconds; if an attach is dropped immediately (survives less than 2 seconds) three times in a row, pause for 10 seconds before retrying, avoiding a no-gap reconnect spin;
 - Permissions keep the last level issued by the host (read-only is not relaxed);
 - **Direct data-plane mesh links between connected devices stay unaffected**: state exchange, reconciliation, and diff pulls continue.
 
@@ -166,4 +168,4 @@ Only one delivery channel is allowed per end per file:
 - The sync folder is fixed and auto-created on room create/join; no manual selection;
 - Collect mode belongs to the sync logic; permission levels (rw/ro) apply to collecting as well;
 - Resumable transfer runs end-to-end directly;
-- On joining a room only `SYNC_LOGIC_VERSION` (currently `26.9C2`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.
+- On joining a room only `SYNC_LOGIC_VERSION` (currently `26.11C1`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.

@@ -40,8 +40,8 @@
 
 **处理步骤**：
 1. 确认接收端在线、与发送端在同一房间；
-2. 文本内容会写入各端系统剪贴板，直接在目标设备任意位置粘贴（Ctrl+V）；
-3. 图片 / 文件走胶囊栏投递：Windows 端可在目标位置 Ctrl+V 接收，Linux 端点击胶囊栏「接收」并选择保存位置；
+2. 文本内容会写入各端系统剪贴板，直接在目标设备任意位置粘贴（Windows / Linux 为 `Ctrl+V`，macOS 为 `Cmd+V`）；
+3. 图片 / 文件走胶囊栏投递：Windows 端可在目标位置 `Ctrl+V` 接收，Linux / macOS 端点击胶囊栏「接收」并选择保存位置；
 4. 若显示「已取消」，为接收端主动取消的正常行为，并非网络故障。
 
 ## 五、主机离线
@@ -70,6 +70,15 @@
 1. 清空操作不可撤销，且清空后该房间文件需重新同步获取；
 2. 若清空后发现文件丢失，请让其它同房间设备在线触发重新同步；
 3. 重要文件建议另存备份，避免依赖单一节点。
+
+## 八、macOS 提示"无法打开，因为无法验证开发者"
+
+**可能原因**：应用未经 Apple 签名与公证，首次启动被 Gatekeeper 拦截，属正常现象。
+
+**处理步骤**：
+1. 在「应用程序」中右键点击（或按住 Control 点击）LANSyncBox，选择「打开」，再在弹窗中点击「打开」；
+2. 若已被拦截，前往「系统设置 → 隐私与安全性」，在「安全性」一栏点击「仍要打开」；
+3. 放行一次后，即可从「启动台」或「应用程序」正常启动。
 
 ---
 
@@ -115,8 +124,8 @@ This page walks through problems as "symptom → possible causes → steps". Con
 
 **Steps**:
 1. Confirm the receiver is online and in the same room;
-2. Text is written to each device's system clipboard — paste (Ctrl+V) anywhere on the target device;
-3. Images / files go through the capsule bar: on Windows press Ctrl+V at the destination; on Linux click "Receive" in the capsule bar and choose a save location;
+2. Text is written to each device's system clipboard — paste anywhere on the target device (Ctrl+V on Windows / Linux, Cmd+V on macOS);
+3. Images / files go through the capsule bar: on Windows press Ctrl+V at the destination; on Linux and macOS click "Receive" in the capsule bar and choose a save location;
 4. "Cancelled" is a normal result of the receiver cancelling, not a network failure.
 
 ## 5. Host Offline
@@ -145,3 +154,12 @@ Connected ends enter silent standby and probe the host every 10 seconds; they ke
 1. Clearing is irreversible, and the room's files must be re-synced afterwards;
 2. If files are missing, bring another device in the same room online to trigger re-sync;
 3. Keep backups of important files rather than relying on a single node.
+
+## 8. macOS Says the App Cannot Be Opened Because the Developer Cannot Be Verified
+
+**Possible causes**: the app is not signed or notarized by Apple, so Gatekeeper blocking the first launch is expected.
+
+**Steps**:
+1. In Applications, right-click (or Control-click) LANSyncBox, choose Open, then click Open in the dialog;
+2. If it was already blocked, go to System Settings → Privacy & Security and click "Open Anyway" in the Security section;
+3. After allowing it once, launch it normally from Launchpad or Applications.

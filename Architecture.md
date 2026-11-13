@@ -18,7 +18,8 @@
 
 - 全 mesh 拓扑，设备间两两直连；
 - 主机是**特权管理节点**：负责房间发现、成员引导、权限/模式下发，**不承担任何文件数据中继**；
-- 同步仲裁在**端与端之间**进行（四层仲裁），主机不参与文件裁定。
+- 同步仲裁在**端与端之间**进行（四层仲裁），主机不参与文件裁定；
+- 全部 TCP 链路自 R1.2.2.0 起启用 TLS 1.2+（自签证书 + TOFU 指纹固定 + 每连接签名），握手失败直接断开、不回退明文。
 
 ### 主机职责（仅管理）
 
@@ -41,7 +42,7 @@
 
 ### 主机离线
 
-- 连接端进入**静默待机**：每 10 秒回探主机，不叠退避；
+- 连接端进入**静默待机**：每 10 秒回探主机；若刚挂上即被断开（存活不足 2 秒）连续 3 次，则暂停 10 秒再试，避免无间隔重连空转；
 - 权限保持主机最后下发的档位（只读不放松）；
 - **已连接设备间的数据面 mesh 直连不受影响**，文件状态交换与同步继续。
 
@@ -101,7 +102,8 @@ This page is for developers and describes the overall architecture and key desig
 
 - Full-mesh topology with direct links between every pair of devices;
 - The host is a **privileged management node**: room discovery, member guidance, permission/mode issuance — **no file data relay at all**;
-- Sync arbitration happens **end-to-end** (four-layer arbitration); the host does not arbitrate files.
+- Sync arbitration happens **end-to-end** (four-layer arbitration); the host does not arbitrate files;
+- Since R1.2.2.0 every TCP link uses TLS 1.2+ (self-signed cert + TOFU fingerprint pinning + per-connection signature); a failed handshake drops the connection and never falls back to plaintext.
 
 ### Host Responsibilities (Management Only)
 
@@ -124,7 +126,7 @@ This page is for developers and describes the overall architecture and key desig
 
 ### Host Offline
 
-- Connected ends enter **silent standby**: probe the host every 10 seconds, no backoff;
+- Connected ends enter **silent standby**: probe the host every 10 seconds; if an attach is dropped immediately (survives less than 2 seconds) three times in a row, pause for 10 seconds before retrying, avoiding a no-gap reconnect spin;
 - Permissions keep the last level issued by the host (read-only is not relaxed);
 - **Direct data-plane mesh links between connected devices stay unaffected**; state exchange and syncing continue.
 

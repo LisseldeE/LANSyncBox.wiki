@@ -2,7 +2,7 @@
 
 局域网文件实时同步工具：多台设备在同一局域网内，实现目录实时同步、剪贴板互通与文件投递，数据端到端直连，不经过任何中转服务器。
 
-> 项目调整：LANSyncBox 标准版与 Pro 版本现已开始合并。此后项目名为 LANSyncBox。发布版本 R1.2.2.0 后合并将正式完成，原标准版将下架并弃用。
+> 版本说明：LANSyncBox 标准版与 Pro 版已于 R1.2.2.0 合并为单一版本，此后仅维护 LANSyncBox 一个版本，不再区分标准版 / Pro 版。
 
 > **官方网站：[lansyncbox.com](https://lansyncbox.com)** —— 产品介绍、功能亮点与最新版本下载。
 
@@ -48,9 +48,9 @@
 | --- | --- |
 | 语言 | Python 3 |
 | UI | PySide6（Qt） |
-| 网络 | 原生 socket（TCP），多线程收发；数据面为全 mesh 端到端 TCP 直连，管理面以主机为中心 |
+| 网络 | 原生 socket（TCP）全链路 TLS 1.2+ 加密，多线程收发；数据面为全 mesh 端到端 TCP 直连，管理面以主机为中心 |
 | 传输 | 自研协议，分块流式传输并支持断点续传；文件数据端到端直传，不经主机转发 |
-| 平台 | Windows / Linux |
+| 平台 | Windows（x64）/ Linux（x64）/ macOS（ARM64） |
 | 许可 | GNU GPL v3，免费开源 |
 
 ---
@@ -59,7 +59,7 @@
 
 A real-time LAN file synchronization tool. Devices on the same local network can keep folders in sync, share clipboard content, and deliver files to one another, with data transferred directly end-to-end, never through a relay server.
 
-> Project update: the LANSyncBox Standard and Pro editions have begun merging. The project is now named LANSyncBox. The merge will be officially complete with the R1.2.2.0 release, after which the Standard edition will be delisted and retired.
+> Version note: the LANSyncBox Standard and Pro editions were merged into a single edition in R1.2.2.0; only LANSyncBox is maintained from then on, with no Standard / Pro split.
 
 > **Official website: [lansyncbox.com](https://lansyncbox.com)** — product overview, highlights, and the latest downloads.
 
@@ -105,7 +105,7 @@ See the [FAQ](FAQ) for detailed answers.
 | --- | --- |
 | Language | Python 3 |
 | UI | PySide6 (Qt) |
-| Network | Raw sockets (TCP) with multi-threaded I/O; full-mesh end-to-end TCP data plane with a host-centered management plane |
+| Network | Raw sockets (TCP) with full-link TLS 1.2+ encryption and multi-threaded I/O; full-mesh end-to-end TCP data plane with a host-centered management plane |
 | Transfer | Custom protocol with chunked streaming and resume; file data flows directly end-to-end, never through the host |
-| Platforms | Windows / Linux |
+| Platforms | Windows (x64) / Linux (x64) / macOS (ARM64) |
 | License | GNU GPL v3, free and open source |

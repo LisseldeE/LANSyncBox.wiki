@@ -10,8 +10,8 @@
 
 | 内容 | 传输方式 | 接收方式 |
 | --- | --- | --- |
-| 文本 | 广播写入各端系统剪贴板 | 在目标设备任意位置粘贴（Ctrl+V） |
-| 图片 | 视为文件，经胶囊栏投递 | Windows：目标位置 Ctrl+V；Linux：点击胶囊栏「接收」并选择保存位置 |
+| 文本 | 广播写入各端系统剪贴板 | 在目标设备任意位置粘贴（Windows / Linux 为 `Ctrl+V`，macOS 为 `Cmd+V`） |
+| 图片 | 视为文件，经胶囊栏投递 | Windows：目标位置 `Ctrl+V`；Linux / macOS：点击胶囊栏「接收」并选择保存位置 |
 | 文件（可多选） | 经胶囊栏投递，端到端 TCP 直连 | 同上 |
 
 ### 行为说明
@@ -70,8 +70,8 @@ For permissions and modes, see the [Home](Home) page.
 
 | Content | Transfer | Receive |
 | --- | --- | --- |
-| Text | Broadcast to each device's system clipboard | Paste (Ctrl+V) anywhere on the target device |
-| Images | Delivered as files via the capsule bar | Windows: Ctrl+V at the destination; Linux: click "Receive" in the capsule bar and choose a save location |
+| Text | Broadcast to each device's system clipboard | Paste anywhere on the target device (Ctrl+V on Windows / Linux, Cmd+V on macOS) |
+| Images | Delivered as files via the capsule bar | Windows: Ctrl+V at the destination; Linux / macOS: click "Receive" in the capsule bar and choose a save location |
 | Files (multi-select) | Delivered via the capsule bar, end-to-end TCP | Same as above |
 
 ### Behavior

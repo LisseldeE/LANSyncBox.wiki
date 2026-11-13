@@ -29,7 +29,7 @@
 ## 五、与其它功能的关系
 
 - **与剪贴板投递隔离**：私信会话使用独立的会话命名空间，复制文件不会冲掉尚未被对方接收的私信会话。
-- **传输方式**：此处「端到端」指消息不经主机中转、且不广播给房内其它端；文本内容按**明文**传输，并非内容加密。
+- **传输方式**：此处「端到端」指消息不经主机中转、且不广播给房内其它端；链路本身为 TLS 加密（见 [FAQ](FAQ)），应用层不做额外的端到端内容加密。
 
 ---
 
@@ -64,4 +64,4 @@ Private chat is an **end-to-end one-to-one** private send within a room, support
 ## 5. Relation to Other Features
 
 - **Isolated from clipboard delivery**: private chat uses its own session namespace, so copying files does not wipe a private session the peer has not yet received.
-- **Transport**: "end-to-end" here means the message is neither relayed by the host nor broadcast to other ends in the room; text content is transmitted in **plaintext**, not encrypted.
+- **Transport**: "end-to-end" here means the message is neither relayed by the host nor broadcast to other ends in the room; the link itself is TLS-encrypted (see the [FAQ](FAQ)), and no additional application-layer end-to-end encryption is applied.
