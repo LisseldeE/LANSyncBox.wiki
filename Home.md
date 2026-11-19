@@ -33,7 +33,7 @@
 
 ## 高频问题
 
-- **主机离线时的行为**：连接端进入静默待机（每 10 秒回探主机），数据面 mesh 直连不受影响，并保持主机最后下发的只读权限。
+- **主机离线时的行为**：连接端进入静默待机（每 10 秒回探主机），数据面 mesh 直连不受影响，并保持主机下发的权限档位（按端覆盖优先，其次新端默认档位）。
 - **多端同时修改同一文件**：依据版本向量、逻辑时钟、时间戳、设备标识四层仲裁，最终收敛一致，不丢不重。
 - **投递显示「已取消」**：接收端主动取消属于显式握手，为正常行为，并非网络故障。
 - **已删除文件在其他设备复活**：删除操作采用墓碑裁决，不会被对账流程重新拉取。
@@ -90,7 +90,7 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 
 ## Frequently Asked Questions
 
-- **Behavior when the host is offline**: connected ends enter silent standby (probing the host every 10 seconds), data-plane mesh links stay unaffected, and they keep the read-only permission last issued by the host.
+- **Behavior when the host is offline**: connected ends enter silent standby (probing the host every 10 seconds), data-plane mesh links stay unaffected, and they keep the permission level issued by the host (per-end override first, then the new-end default).
 - **Multiple devices modify the same file**: arbitration runs through version vectors, logical clocks, timestamps, and device identifiers; the state converges without loss or duplication.
 - **Delivery shows "Cancelled"**: an explicit cancellation by the receiver is normal behavior, not a network failure.
 - **A deleted file resurrects on other devices**: deletions are handled with tombstones and are never pulled back by reconciliation.

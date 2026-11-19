@@ -43,7 +43,7 @@
 ### 主机离线
 
 - 连接端进入**静默待机**：每 10 秒回探主机；若刚挂上即被断开（存活不足 2 秒）连续 3 次，则暂停 10 秒再试，避免无间隔重连空转；
-- 权限保持主机最后下发的档位（只读不放松）；
+- 权限按主机下发的策略保持（按端覆盖 > 新端默认档位；策略未知回退只读）；
 - **已连接设备间的数据面 mesh 直连不受影响**，文件状态交换与同步继续。
 
 ### 适用
@@ -67,7 +67,7 @@
 ## 三、配置与持久化
 
 - `config.json`：界面风格、暗色模式、语言等（自动保存）；
-- 房间权限：`UserConfig.get_room_perm / set_room_perm` 按房间持久化权限档位；
+- 房间权限：连接端自身档位由 `UserConfig.get_room_perm / set_room_perm` 按房间持久化，仅作接入前初值；主机侧「新端默认档位 + 按端覆盖表」只存内存，随房间会话存在，主机回归时从端回传恢复，不写 `config.json`；
 - 房间密码：仅内存持有 SHA256 摘要（`UserConfig.set_room_password / verify_room_password`），不写 `config.json`；
 - 同步状态：`FileStateStore` 负责状态存储与对账（见[同步逻辑](Sync-Logic)）。
 
@@ -127,7 +127,7 @@ This page is for developers and describes the overall architecture and key desig
 ### Host Offline
 
 - Connected ends enter **silent standby**: probe the host every 10 seconds; if an attach is dropped immediately (survives less than 2 seconds) three times in a row, pause for 10 seconds before retrying, avoiding a no-gap reconnect spin;
-- Permissions keep the last level issued by the host (read-only is not relaxed);
+- Permissions follow the host-issued policy (per-end override > new-end default; read-only when no policy is known);
 - **Direct data-plane mesh links between connected devices stay unaffected**; state exchange and syncing continue.
 
 ### Use Cases
@@ -151,7 +151,7 @@ Clipboard text delivery is broadcast directly over the mesh (`CLIPBOARD_TEXT_SIG
 ## 3. Configuration & Persistence
 
 - `config.json`: UI style, dark mode, language, etc. (auto-saved);
-- Room permissions: `UserConfig.get_room_perm / set_room_perm` persist permission levels per room;
+- Room permissions: each end's own level is persisted per room by `UserConfig.get_room_perm / set_room_perm` as an initial value only; the host-side "new-end default + per-end override table" lives in memory for the room session, is recovered from ends when the host returns, and is never written to `config.json`;
 - Room password: only its SHA256 digest is held in memory (`UserConfig.set_room_password / verify_room_password`), never written to `config.json`;
 - Sync state: `FileStateStore` handles state storage and reconciliation (see [Sync-Logic](Sync-Logic)).
 

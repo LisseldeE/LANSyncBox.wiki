@@ -31,7 +31,7 @@
   `FILE_BEGIN` / `FILE_END` / `FILE_LIST_REQ` / `FILE_REQUEST` / `FILE_CANCEL` / `FILE_NOTIFY` / `FILE_REQUEST_FORWARD` / `SYNC_REQUEST`；
 - **FILE_DATA 特例**：content = `块索引(4B, !I)` + 块数据，`file_size` = 块数据长度 + 4；
 - **FILE_LIST_RESP**：content = JSON 数组（`[{filename, size, mtime}, ...]`）；
-- **JSON content 类型**：0x20–0x28、0x29、0x2E 及 0x2F–0x33 的 content 一律为 JSON 字典，接收端 `get_message()` 自动 `json.loads` 为 dict；
+- **JSON content 类型**：0x20–0x28、0x29、0x2E、0x2F–0x33 及 0x35 的 content 一律为 JSON 字典，接收端 `get_message()` 自动 `json.loads` 为 dict；
 - 其余类型 content 为原始字节（调用方自行解析）。
 
 ## 二、消息类型总表
@@ -81,6 +81,9 @@
 | 0x1D | MODE_RESP | 主机→连接端 | content=`sync`/`collect` |
 | 0x1E | PERM_UPDATE | 主机→连接端 | content=`rw`/`ro` |
 | 0x1F | PERM_ACK | 连接端→主机 | content=应用后的权限 |
+| 0x35 | PERM_POLICY | 主机↔连接端 | 权限策略快照（JSON）：`{default: "rw"/"ro", overrides: {end_id: "rw"/"ro"}}`；主机→端为下发/广播；端→主机仅在认证成功后回传一次，供主机重启后恢复按端覆盖表（主机本会话已有表时不采纳） |
+
+**权限策略语义**：端档位 = `overrides[end_id]`，无覆盖时取 `default`；两者都未知时回退 `ro`。主机认证时按此定档，手动改档在 ACK 成功后写入覆盖表并广播全表；策略表仅存内存，随房间会话在各端传播，主机回归（表为空）时采纳首个端回传的快照并从端恢复，所有端退出即消失。该机制提升 `SYNC_LOGIC_VERSION` 至 `26.11C2`，与旧版不互通。
 
 ### 去中心化（mesh/直连，content=JSON）
 
@@ -139,7 +142,7 @@
 ### 特别约定
 
 - `FILE_CANCEL` 属于无 content 类型：投递取消时路由信息（session_id、name）以 `\x1f` 拼接编码到 **filename** 字段，content 留空，避免 content 残留导致下一条消息解析错乱；
-- JSON content 自动解析仅限去中心化新类型（0x20–0x28、0x29、0x2E、0x2F–0x33）；0x17/0x18 剪贴板会话类、0x2B 探活响应、0x2C 文本投递与 0x2D 对端查询保持原始 bytes，由调用方自行处理（0x2B 为单字符状态码 + filename 宿主 end_id、0x2C 为原始 utf-8 文本、0x2D 为 `sync_version:room_code`，均不解析）。
+- JSON content 自动解析仅限去中心化新类型（0x20–0x28、0x29、0x2E、0x2F–0x33、0x35）；0x17/0x18 剪贴板会话类、0x2B 探活响应、0x2C 文本投递与 0x2D 对端查询保持原始 bytes，由调用方自行处理（0x2B 为单字符状态码 + filename 宿主 end_id、0x2C 为原始 utf-8 文本、0x2D 为 `sync_version:room_code`，均不解析）。
 
 ## 四、网络参数
 
@@ -184,7 +187,7 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
   `FILE_BEGIN` / `FILE_END` / `FILE_LIST_REQ` / `FILE_REQUEST` / `FILE_CANCEL` / `FILE_NOTIFY` / `FILE_REQUEST_FORWARD` / `SYNC_REQUEST`;
 - **FILE_DATA special**: content = `chunk_index(4B, !I)` + chunk data; `file_size` = chunk data length + 4;
 - **FILE_LIST_RESP**: content = JSON array (`[{filename, size, mtime}, ...]`);
-- **JSON-content types**: content of 0x20–0x28, 0x29, 0x2E and 0x2F–0x33 is always a JSON dict; `get_message()` auto-`json.loads` it;
+- **JSON-content types**: content of 0x20–0x28, 0x29, 0x2E, 0x2F–0x33 and 0x35 is always a JSON dict; `get_message()` auto-`json.loads` it;
 - Other types carry raw bytes (parsed by the caller).
 
 ## 2. Message Type Reference
@@ -234,6 +237,9 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
 | 0x1D | MODE_RESP | host→client | content=`sync`/`collect` |
 | 0x1E | PERM_UPDATE | host→client | content=`rw`/`ro` |
 | 0x1F | PERM_ACK | client→host | content=applied permission |
+| 0x35 | PERM_POLICY | host↔client | Permission policy snapshot (JSON): `{default: "rw"/"ro", overrides: {end_id: "rw"/"ro"}}`; host→end issues/broadcasts the policy, end→host pushes it once after auth so a restarted host can recover per-end overrides (ignored when the host already has a table in this session) |
+
+**Permission policy semantics**: an end's level = `overrides[end_id]`, else `default`; when neither is known it falls back to `ro`. The host assigns levels from this policy at auth; a manual change is written to the override table after the ACK succeeds and the full table is broadcast. The table is memory-only and spreads with the room session; when the host returns (empty table) it adopts the first snapshot pushed by an end and restores from it, and the table disappears once all ends are gone. This mechanism bumps `SYNC_LOGIC_VERSION` to `26.11C2`, so it does not interoperate with older builds.
 
 ### Decentralized (mesh/direct, content=JSON)
 
@@ -292,7 +298,7 @@ The host only does the first-time guidance (`MESH_PEER_LIST`/`MESH_PEER_JOIN`); 
 ### Special Conventions
 
 - `FILE_CANCEL` is a no-content type: for delivery cancellation the routing info (session_id, name) is encoded in the **filename** field joined by `\x1f`, with content left empty, so leftover content bytes cannot corrupt parsing of the next message;
-- Auto-JSON parsing applies only to the decentralized types (0x20–0x28, 0x29, 0x2E, 0x2F–0x33); the clipboard session types 0x17/0x18, the 0x2B liveness response, the 0x2C text delivery and the 0x2D peer query keep raw bytes and are handled by the caller (0x2B is a one-char state + host end_id in filename, 0x2C is raw utf-8 text, 0x2D is `sync_version:room_code`; none is parsed).
+- Auto-JSON parsing applies only to the decentralized types (0x20–0x28, 0x29, 0x2E, 0x2F–0x33, 0x35); the clipboard session types 0x17/0x18, the 0x2B liveness response, the 0x2C text delivery and the 0x2D peer query keep raw bytes and are handled by the caller (0x2B is a one-char state + host end_id in filename, 0x2C is raw utf-8 text, 0x2D is `sync_version:room_code`; none is parsed).
 
 ## 4. Network Parameters
 

@@ -68,7 +68,7 @@ FileState = {
 ### 主机离线
 
 - 连接端进入**静默待机**：每 10 秒回探主机一次；若刚挂上即被断开（存活不足 2 秒）连续 3 次，暂停 10 秒再试，避免无间隔重连空转；
-- 权限保持主机最后下发的档位（只读不放松）；
+- 权限按主机下发的策略保持：按端（`end_id`）手动覆盖优先，其次主机「新端默认权限」；策略未知时回退只读。策略表随房间会话在各端内存中传播，主机回归时从端回传恢复；所有端退出即消失，不写 `config.json`；
 - 已连接设备间的**数据面 mesh 直连不受影响**：状态交换、对账、差异拉取继续执行。
 
 ### 收集模式
@@ -81,7 +81,7 @@ FileState = {
 - 同步目录固定，创建/加入房间时自动创建，无需手动选择；
 - 收集模式属于同步逻辑，权限档位（rw/ro）对收集同样生效；
 - 断点续传端到端直连；
-- 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.11C1`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
+- 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.11C2`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
 
 ---
 
@@ -155,7 +155,7 @@ Only one delivery channel is allowed per end per file:
 ### Host Offline
 
 - Connected ends enter **silent standby**: probe the host every 10 seconds; if an attach is dropped immediately (survives less than 2 seconds) three times in a row, pause for 10 seconds before retrying, avoiding a no-gap reconnect spin;
-- Permissions keep the last level issued by the host (read-only is not relaxed);
+- Permissions follow the policy issued by the host: a per-end (`end_id`) manual override wins, then the host's "default permission for new ends"; an end with no policy falls back to read-only. The policy table lives in each end's memory for the room session and is recovered from ends when the host returns; it disappears once all ends are gone and is never written to `config.json`;
 - **Direct data-plane mesh links between connected devices stay unaffected**: state exchange, reconciliation, and diff pulls continue.
 
 ### Collect Mode
@@ -168,4 +168,4 @@ Only one delivery channel is allowed per end per file:
 - The sync folder is fixed and auto-created on room create/join; no manual selection;
 - Collect mode belongs to the sync logic; permission levels (rw/ro) apply to collecting as well;
 - Resumable transfer runs end-to-end directly;
-- On joining a room only `SYNC_LOGIC_VERSION` (currently `26.11C1`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.
+- On joining a room only `SYNC_LOGIC_VERSION` (currently `26.11C2`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.

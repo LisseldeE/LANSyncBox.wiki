@@ -10,7 +10,7 @@
 1. 确认两端连接在同一路由器 / 同一局域网，可互相 ping 通；
 2. 检查防火墙已放行本程序通信（首次运行弹窗请选择允许）；
 3. 若仍失败，尝试手动指定对方 IP 加入；
-4. 仍失败，确认两端为同一版本（见下「加入被拒」）。
+4. 仍失败，确认两端为同一版本（见下「加入被拒」）。房间列表中若出现灰色指示条并标注「不可加入」，说明该房间的同步逻辑版本与本机不同，升级后即可加入。
 
 ## 二、加入房间被拒绝
 
@@ -51,7 +51,7 @@
 **可能原因**：主机退出 / 断网。
 
 **处理步骤**：
-连接端进入静默待机，每 10 秒自动回探主机；期间保持主机最后下发的权限，已连接设备间的数据面直连不受影响，无需处理。
+连接端进入静默待机，每 10 秒自动回探主机；期间保持主机下发的权限档位（按端覆盖优先，其次新端默认档位），已连接设备间的数据面直连不受影响，无需处理。
 
 ## 六、已删除文件在其他设备复活
 
@@ -94,7 +94,7 @@ This page walks through problems as "symptom → possible causes → steps". Con
 1. Confirm both devices are on the same router / same LAN and can ping each other;
 2. Check that the firewall allows the program's traffic (choose Allow if prompted on first run);
 3. If it still fails, try joining with the peer's IP manually;
-4. If it still fails, confirm both ends run the same version (see "Join Rejected" below).
+4. If it still fails, confirm both ends run the same version (see "Join Rejected" below). A room shown with a grey bar and "Not joinable" in the list means its sync logic version differs from yours; upgrade to join it.
 
 ## 2. Join Rejected
 
@@ -135,7 +135,7 @@ This page walks through problems as "symptom → possible causes → steps". Con
 **Possible causes**: host exited or lost network.
 
 **Steps**:
-Connected ends enter silent standby and probe the host every 10 seconds; they keep the permission last issued by the host, and direct data-plane links between connected devices stay unaffected — no action needed.
+Connected ends enter silent standby and probe the host every 10 seconds; they keep the permission level issued by the host (per-end override first, then the new-end default), and direct data-plane links between connected devices stay unaffected — no action needed.
 
 ## 6. A Deleted File Resurrects on Other Devices
 

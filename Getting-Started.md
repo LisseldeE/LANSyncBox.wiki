@@ -21,7 +21,7 @@
 
 1. 在另一台设备上点击「加入房间」。
 2. 输入房间号，等待连接建立；也可从历史房间列表中选择曾加入过的房间。
-3. 若主机离线：连接端进入静默待机，每 10 秒自动回探主机，期间保持主机最后下发的只读权限；已连接设备间的同步不受影响。
+3. 若主机离线：连接端进入静默待机，每 10 秒自动回探主机，期间保持主机下发的权限档位（按端覆盖优先，其次新端默认档位）；已连接设备间的同步不受影响。
 
 ## 四、同步目录
 
@@ -43,6 +43,7 @@
 - 昵称由该端 `end_id` 稳定派生（如 `青狐·3f2a`）：**同一端在任何设备上都是同一昵称**。
 - 昵称随界面语言本地化：中文显示 `青狐·3f2a`，English 显示 `Teal Fox·3f2a`。
 - 尾缀 4 位取自该端 `end_id` 前缀，用于区分昵称恰好相同、实为不同端的设备。
+- 主机「权限管理」面板同样以昵称显示各端，悬浮可查看对应 IP。
 
 ## 七、常用操作
 
@@ -84,7 +85,7 @@ Supported on Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 
 1. On another device, click "Join Room".
 2. Enter the room number and wait for the connection to be established; you may also pick a previously joined room from the history list.
-3. If the host is offline: connected ends enter silent standby and probe the host every 10 seconds, keeping the read-only permission last issued by the host; syncing between connected devices is unaffected.
+3. If the host is offline: connected ends enter silent standby and probe the host every 10 seconds, keeping the permission level issued by the host (per-end override first, then the new-end default); syncing between connected devices is unaffected.
 
 ## 4. Sync Folder
 
@@ -106,6 +107,7 @@ The endpoint list shows a **nickname** instead of the IP, making devices easy to
 - The nickname is derived deterministically from that end's `end_id` (e.g. `青狐·3f2a`): **the same end has the same nickname on every device**.
 - Nicknames localize with the UI language: Chinese shows `青狐·3f2a`, English shows `Teal Fox·3f2a`.
 - The 4-character suffix comes from that end's `end_id` prefix, distinguishing devices whose nicknames happen to match.
+- The host's "Permissions" panel also shows nicknames; hover to see the matching IP.
 
 ## 7. Common Operations
 

@@ -54,7 +54,8 @@
 - 新加入连接端的默认权限可在设置中配置；
 - 主机在「权限管理」面板中为每台连接端切换读写 / 只读，切换即时生效；
 - 只读端界面会禁用全部列表修改入口，并提示「当前为只读权限，无法修改同步列表」；
-- 主机离线期间，连接端保持主机最后下发的权限档位（只读不放松）。
+- 主机离线期间，连接端保持主机下发的权限策略（按端覆盖优先，其次新端默认档位；策略未知回退只读）。
+- 手动调整过的端档位按 `end_id` 记在主机内存，跨重连、主机离线与主机回归保持；主机进程重启后从房间内端回传的策略快照恢复，所有端退出即失效。
 
 ---
 
@@ -114,4 +115,5 @@ Permissions are set per device by the **host** and apply to **modifying the sync
 - The default permission for newly joined ends can be configured in Settings;
 - In the "Permissions" panel the host switches each connected end between read-write and read-only; the change applies immediately;
 - In read-only mode the read-only UI disables all list-modification entries and shows "Read-only — cannot modify the sync list";
-- While the host is offline, connected ends keep the permission last issued by the host (read-only is not relaxed).
+- While the host is offline, connected ends keep the host-issued permission policy (per-end override first, then the new-end default; read-only when no policy is known).
+- Manually adjusted levels are kept in host memory by `end_id` across reconnects, host offline periods and host returns; after a host process restart they are recovered from the policy snapshot pushed by ends still in the room, and they expire once all ends are gone.

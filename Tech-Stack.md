@@ -75,7 +75,7 @@ LANSyncBox/
 class Config:
     APP_NAME = "LANSyncBox"
     APP_VERSION = "R1.2.3.0"
-    SYNC_LOGIC_VERSION = "26.11C1"   # 连接认证一致性校验依据
+    SYNC_LOGIC_VERSION = "26.11C2"   # 连接认证一致性校验依据
     APP_SERIAL = "P2611.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
     DEFAULT_PORT = 9527
@@ -116,6 +116,7 @@ HOST_INFO=0x29  ROOM_PROBE=0x2A  ROOM_PROBE_RESP=0x2B
 CLIPBOARD_TEXT_SIGNAL=0x2C  ROOM_PEER_QUERY=0x2D  ROOM_PEER_LIST=0x2E
 CHAT_TEXT=0x2F  CHAT_FILE_OFFER=0x30  CHAT_SESSION_CLOSE=0x31
 IDENTITY_CHALLENGE=0x32  IDENTITY_PROOF=0x33  IDENTITY_OK=0x34
+PERM_POLICY=0x35
 ```
 
 `Protocol` 全部为静态方法，供网络层直接调用：
@@ -147,6 +148,7 @@ class Protocol:
     # 模式与权限
     @staticmethod create_mode_message(...)
     @staticmethod create_perm_message(...)
+    @staticmethod create_perm_policy(...)           # 权限策略快照（默认档位 + 按端覆盖表，JSON）
     # 剪贴板
     @staticmethod create_clipboard_message(...)
     # 去中心化（网状）
@@ -423,7 +425,9 @@ distributor.emit(OP_ADD, file, state)       # 本地事件
 
 ```python
 # 连接端静默待机：每 10s 回探主机，无退避
-# 权限保持主机最后下发的档位（UserConfig 按房间持久化）
+# 权限按主机下发的策略保持：按端覆盖 > 新端默认档位；策略未知回退只读
+# 连接端自身档位由 UserConfig 按房间持久化，仅作接入前初值
+# 策略表只存内存，主机回归时从端回传恢复
 # 数据面 mesh 连接不受影响，继续交换文件状态
 ```
 
@@ -437,7 +441,7 @@ distributor.emit(OP_ADD, file, state)       # 本地事件
 | 跨通道互斥 | `FileProvider.set_deliver_controller`；B 自同步优先于 A 主机直推 |
 | 并发控制 | `MAX_CONCURRENT_STREAMS=5` + 文件级锁 |
 | 在线状态 | mesh 健康度（`connected_end_ids`）驱动，非管理连接 |
-| 权限持久化 | `Config`/`UserConfig` 按房间存储 rw/ro，主机离线不放松 |
+| 权限策略 | 主机内存维护「默认档位 + 按端覆盖表」；连接端 `UserConfig` 仅持久化自身档位作接入初值；主机回归时从端回传恢复 |
 
 ## 七、平台与许可
 
@@ -515,7 +519,7 @@ LANSyncBox/
 class Config:
     APP_NAME = "LANSyncBox"
     APP_VERSION = "R1.2.3.0"
-    SYNC_LOGIC_VERSION = "26.11C1"   # consistency check on connect
+    SYNC_LOGIC_VERSION = "26.11C2"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
     MAX_FILE_SIZE = 1GB
@@ -547,6 +551,7 @@ HOST_INFO=0x29  ROOM_PROBE=0x2A  ROOM_PROBE_RESP=0x2B
 CLIPBOARD_TEXT_SIGNAL=0x2C  ROOM_PEER_QUERY=0x2D  ROOM_PEER_LIST=0x2E
 CHAT_TEXT=0x2F  CHAT_FILE_OFFER=0x30  CHAT_SESSION_CLOSE=0x31
 IDENTITY_CHALLENGE=0x32  IDENTITY_PROOF=0x33  IDENTITY_OK=0x34
+PERM_POLICY=0x35
 ```
 
 All `Protocol` methods are static:
@@ -560,7 +565,7 @@ create_file_request
 create_auth_request / create_auth_response / create_heartbeat
 create_ping / create_pong
 create_sync_request / create_sync_result
-create_mode_message / create_perm_message
+create_mode_message / create_perm_message / create_perm_policy
 create_clipboard_message
 create_files_notify / create_pull_request(offset) / create_distribute_signal
 create_file_state_req / create_file_state_resp / create_sync_pull_req
@@ -756,7 +761,9 @@ distributor.emit(OP_ADD, file, state)
 
 ```python
 # silent standby, probe host every 10s, no backoff
-# keep last permission issued by host (persisted per room)
+# keep the host-issued permission policy (per-end override > new-end default; read-only fallback)
+# the end's own level is persisted per room by UserConfig only as an initial value
+# the policy table is memory-only and is recovered from ends when the host returns
 # data-plane mesh links unaffected
 ```
 
@@ -770,7 +777,7 @@ distributor.emit(OP_ADD, file, state)
 | Cross-channel mutex | `FileProvider.set_deliver_controller`; B beats A |
 | Concurrency | `MAX_CONCURRENT_STREAMS=5` + per-file locks |
 | Online status | mesh health (`connected_end_ids`), not control connection |
-| Permission persistence | per-room rw/ro; host offline keeps last permission |
+| Permission policy | host keeps "default + per-end overrides" in memory; each end persists only its own level via `UserConfig` as an initial value; recovered from ends when the host returns |
 
 ## 7. Platforms & License
 
