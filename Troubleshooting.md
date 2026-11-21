@@ -80,6 +80,15 @@
 2. 若已被拦截，前往「系统设置 → 隐私与安全性」，在「安全性」一栏点击「仍要打开」；
 3. 放行一次后，即可从「启动台」或「应用程序」正常启动。
 
+## 九、文件夹带只读属性，删除后残留空目录或改名失败
+
+**可能原因**：从云端/OneDrive 固定到本地的文件夹带有 Windows「只读」属性。把这类文件夹添加到同步目录后，程序删除空目录（`rmdir`）或改名（`rename`）会被系统拒绝（`WinError 5 拒绝访问`），旧版本会静默留下空目录。
+
+**处理步骤**：
+1. 升级到 `26.11C3` 及以上：删除与改名时会自动清除只读属性后重试；
+2. 升级前已残留的空目录需手动删除一次（资源管理器删除时确认「继续」即可）；
+3. 验证方式：查看文件夹「属性」，或看属性数值是否包含 `0x01`（只读位）。
+
 ---
 
 # Troubleshooting (English)
@@ -163,3 +172,12 @@ Connected ends enter silent standby and probe the host every 10 seconds; they ke
 1. In Applications, right-click (or Control-click) LANSyncBox, choose Open, then click Open in the dialog;
 2. If it was already blocked, go to System Settings → Privacy & Security and click "Open Anyway" in the Security section;
 3. After allowing it once, launch it normally from Launchpad or Applications.
+
+## 9. Folders with the Read-Only Attribute Leave Empty Directories or Fail to Rename
+
+**Possible cause**: folders pinned from the cloud/OneDrive carry the Windows read-only attribute. After such a folder is added to the sync folder, the system rejects `rmdir` on empty directories or `rename` (`WinError 5 Access is denied`); older versions silently leave empty directories behind.
+
+**Steps**:
+1. Upgrade to `26.11C3` or later: deletes and renames now clear the read-only attribute and retry;
+2. Empty directories left by older versions must be removed manually once (confirming the Explorer delete prompt is enough);
+3. To verify: check the folder's Properties, or whether its attribute value contains `0x01` (the read-only bit).

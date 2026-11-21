@@ -49,7 +49,7 @@
 | 0x08 | FILE_LIST_REQ | 连接端→主机 | 请求文件列表 |
 | 0x09 | FILE_LIST_RESP | 任意→主机 | JSON 文件列表上报 |
 | 0x0A | FILE_REQUEST | 连接端→主机 | 请求特定文件 |
-| 0x0B | DIR_CREATE | 任意→各端 | 目录创建（filename=相对路径） |
+| 0x0B | DIR_CREATE | 任意→各端 | 目录创建（filename=相对路径）。sync 模式下接收端同时登记目录身份并转发，不再只做物理建目录 |
 | 0x0C | FILE_BEGIN | 发送端→接收端 | 流式传输开始（filename=相对路径，file_size=文件大小，mtime=修改时间） |
 | 0x0D | FILE_DATA | 发送端→接收端 | 流式数据块（content=4B 块索引+块数据，分块 64KB） |
 | 0x0E | FILE_END | 发送端→接收端 | 流式传输结束（filename/size/mtime 与 FILE_BEGIN 一致） |
@@ -83,15 +83,15 @@
 | 0x1F | PERM_ACK | 连接端→主机 | content=应用后的权限 |
 | 0x35 | PERM_POLICY | 主机↔连接端 | 权限策略快照（JSON）：`{default: "rw"/"ro", overrides: {end_id: "rw"/"ro"}}`；主机→端为下发/广播；端→主机仅在认证成功后回传一次，供主机重启后恢复按端覆盖表（主机本会话已有表时不采纳） |
 
-**权限策略语义**：端档位 = `overrides[end_id]`，无覆盖时取 `default`；两者都未知时回退 `ro`。主机认证时按此定档，手动改档在 ACK 成功后写入覆盖表并广播全表；策略表仅存内存，随房间会话在各端传播，主机回归（表为空）时采纳首个端回传的快照并从端恢复，所有端退出即消失。该机制提升 `SYNC_LOGIC_VERSION` 至 `26.11C2`，与旧版不互通。
+**权限策略语义**：端档位 = `overrides[end_id]`，无覆盖时取 `default`；两者都未知时回退 `ro`。主机认证时按此定档，手动改档在 ACK 成功后写入覆盖表并广播全表；策略表仅存内存，随房间会话在各端传播，主机回归（表为空）时采纳首个端回传的快照并从端恢复，所有端退出即消失。该机制提升 `SYNC_LOGIC_VERSION` 至 `26.11C3`，与旧版不互通。
 
 ### 去中心化（mesh/直连，content=JSON）
 
 | 值 | 名称 | 方向 | 说明 |
 | --- | --- | --- | --- |
-| 0x20 | DISTRIBUTE_SIGNAL | 端→网状各直连对端 | 分发信号：`{src_id, op_no, op, file, state, clock, ts, dst?}`；op=`add/delete/rename/move`（rename/move 带 old/new） |
+| 0x20 | DISTRIBUTE_SIGNAL | 端→网状各直连对端 | 分发信号：`{src_id, op_no, op, file, state, clock, ts, vv, id, is_dir?, dst?}`；op=`add/change/delete/rename/move/dir_create`（rename/move 带 old/new；dir_create 与目录 delete 带 `is_dir=true`）；`id` 为对象身份，缺失该字段的信号会被接收端整条拒收 |
 | 0x21 | FILE_STATE_REQ | 端→对端 | 状态请求：`{src_id, dirs?}`；`dirs`（26.9C2 可选）= 本端存在的目录名清单（空清单也显式带上，用于区分「本端无目录」与旧端） |
-| 0x22 | FILE_STATE_RESP | 对端→端 | `{src_id, entries:[{name, op_no, state, exists, clock, ts}], session?, dirs_missing?}`；`session={session_id, token, host, port}` 供拉取方直连 FileProvider；`dirs_missing`（26.9C2 可选）= 本端有而请求方清单无的目录名，由请求方本地判定补建（删除优先，空目录对账兜底） |
+| 0x22 | FILE_STATE_RESP | 对端→端 | `{src_id, entries:[{name, id, is_dir, op_no, state, clock, ts, hash, hash_state, size, vv}], session?, dirs_missing?}`；`id` 为对象身份（`file_id`），`is_dir` 标记显式目录，目录同样进快照；删除信息不经此通道（走 TOMBSTONE_RESP）；`session={session_id, token, host, port}` 供拉取方直连 FileProvider；`dirs_missing`（26.9C2 可选）= 本端有而请求方清单无的目录名，由请求方本地判定补建（删除优先，空目录对账兜底） |
 | 0x23 | SYNC_PULL_REQ | 端→对端 FileProvider | 同步拉取请求（filename=条目名，content=`{session_id, token, name, offset}`，与 0x18 同构） |
 | 0x24 | END_INFO | 握手后交换 | `{end_id, name, mesh_port, mgmt_port, room_code, auth}`（filename=end_id）；网状握手携带 `room_code`/`auth` 作准入校验，管理链路留空 |
 | 0x25 | MESH_PEER_LIST | 主机→新加入端 / 端↔端 | 对端清单（地址线索）：`{peers:[{end_id, name, ip, mesh_port, mgmt_port, is_host?}]}`，首条为主机条目（`is_host: true`），其余为发送方当前直连快照（主机引导下发；mesh 建连后亦用于端间互换，实现"互相介绍"自扩散） |
@@ -205,7 +205,7 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
 | 0x08 | FILE_LIST_REQ | client→host | Request file list |
 | 0x09 | FILE_LIST_RESP | any→host | JSON file list report |
 | 0x0A | FILE_REQUEST | client→host | Request a specific file |
-| 0x0B | DIR_CREATE | any→ends | Directory creation (filename = relative path) |
+| 0x0B | DIR_CREATE | any→ends | Directory creation (filename = relative path). In sync mode the receiver also registers the directory identity and forwards it, instead of only creating the folder on disk |
 | 0x0C | FILE_BEGIN | sender→receiver | Stream start (filename = rel path, file_size, mtime) |
 | 0x0D | FILE_DATA | sender→receiver | Data chunk (content = 4B index + chunk, 64KB) |
 | 0x0E | FILE_END | sender→receiver | Stream end (same filename/size/mtime as FILE_BEGIN) |
@@ -239,7 +239,7 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
 | 0x1F | PERM_ACK | client→host | content=applied permission |
 | 0x35 | PERM_POLICY | host↔client | Permission policy snapshot (JSON): `{default: "rw"/"ro", overrides: {end_id: "rw"/"ro"}}`; host→end issues/broadcasts the policy, end→host pushes it once after auth so a restarted host can recover per-end overrides (ignored when the host already has a table in this session) |
 
-**Permission policy semantics**: an end's level = `overrides[end_id]`, else `default`; when neither is known it falls back to `ro`. The host assigns levels from this policy at auth; a manual change is written to the override table after the ACK succeeds and the full table is broadcast. The table is memory-only and spreads with the room session; when the host returns (empty table) it adopts the first snapshot pushed by an end and restores from it, and the table disappears once all ends are gone. This mechanism bumps `SYNC_LOGIC_VERSION` to `26.11C2`, so it does not interoperate with older builds.
+**Permission policy semantics**: an end's level = `overrides[end_id]`, else `default`; when neither is known it falls back to `ro`. The host assigns levels from this policy at auth; a manual change is written to the override table after the ACK succeeds and the full table is broadcast. The table is memory-only and spreads with the room session; when the host returns (empty table) it adopts the first snapshot pushed by an end and restores from it, and the table disappears once all ends are gone. This mechanism bumps `SYNC_LOGIC_VERSION` to `26.11C3`, so it does not interoperate with older builds.
 
 ### Decentralized (mesh/direct, content=JSON)
 
@@ -247,7 +247,7 @@ header(25B) + filename(utf-8, filename_len) + content(length below)
 | --- | --- | --- | --- |
 | 0x20 | DISTRIBUTE_SIGNAL | end→mesh peers | Distribute signal: `{src_id, op_no, op, file, state, clock, ts, dst?}`; op=`add/delete/rename/move` (rename/move carry old/new) |
 | 0x21 | FILE_STATE_REQ | end→peer | State request: `{src_id, dirs?}`; `dirs` (optional since 26.9C2) = names of directories present on this end (an empty list is still sent explicitly, to distinguish "no directories here" from a legacy peer) |
-| 0x22 | FILE_STATE_RESP | peer→end | `{src_id, entries:[{name, op_no, state, exists, clock, ts}], session?, dirs_missing?}`; `session={session_id, token, host, port}` lets the puller connect to the FileProvider; `dirs_missing` (optional since 26.9C2) = directories this end has that the requester lacks, applied locally by the requester (delete wins; empty-directory reconciliation fallback) |
+| 0x22 | FILE_STATE_RESP | peer→end | `{src_id, entries:[{name, id, is_dir, op_no, state, clock, ts, hash, hash_state, size, vv}], session?, dirs_missing?}`; `id` is the object identity (`file_id`) and `is_dir` marks explicit directories, which also appear in the snapshot; delete information never travels here (it uses TOMBSTONE_RESP); `session={session_id, token, host, port}` lets the puller connect to the FileProvider; `dirs_missing` (optional since 26.9C2) = directories this end has that the requester lacks, applied locally by the requester (delete wins; empty-directory reconciliation fallback) |
 | 0x23 | SYNC_PULL_REQ | end→peer FileProvider | Sync pull request (filename=item name, content=`{session_id, token, name, offset}`, same shape as 0x18) |
 | 0x24 | END_INFO | after handshake | `{end_id, name, mesh_port, mgmt_port, room_code, auth}` (filename=end_id); a mesh handshake carries `room_code`/`auth` for admission, while the management link leaves them empty |
 | 0x25 | MESH_PEER_LIST | host→new end / end↔end | Peer list (address hints): `{peers:[{end_id, name, ip, mesh_port, mgmt_port, is_host?}]}`, first entry is the host (`is_host: true`) and the rest are the sender's current direct-link snapshot (host guidance; also swapped between ends after a mesh link is up, for "mutual introduction" self-spread) |

@@ -75,7 +75,7 @@ LANSyncBox/
 class Config:
     APP_NAME = "LANSyncBox"
     APP_VERSION = "R1.2.3.0"
-    SYNC_LOGIC_VERSION = "26.11C2"   # 连接认证一致性校验依据
+    SYNC_LOGIC_VERSION = "26.11C3"   # 连接认证一致性校验依据
     APP_SERIAL = "P2611.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
     DEFAULT_PORT = 9527
@@ -519,7 +519,7 @@ LANSyncBox/
 class Config:
     APP_NAME = "LANSyncBox"
     APP_VERSION = "R1.2.3.0"
-    SYNC_LOGIC_VERSION = "26.11C2"   # consistency check on connect
+    SYNC_LOGIC_VERSION = "26.11C3"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
     MAX_FILE_SIZE = 1GB

@@ -69,7 +69,9 @@
 - `config.json`：界面风格、暗色模式、语言等（自动保存）；
 - 房间权限：连接端自身档位由 `UserConfig.get_room_perm / set_room_perm` 按房间持久化，仅作接入前初值；主机侧「新端默认档位 + 按端覆盖表」只存内存，随房间会话存在，主机回归时从端回传恢复，不写 `config.json`；
 - 房间密码：仅内存持有 SHA256 摘要（`UserConfig.set_room_password / verify_room_password`），不写 `config.json`；
-- 同步状态：`FileStateStore` 负责状态存储与对账（见[同步逻辑](Sync-Logic)）。
+- 同步状态：`FileStateStore` 负责状态存储与对账（见[同步逻辑](Sync-Logic)）；
+- 对象身份：文件与目录都以 `file_id` 作为唯一身份，路径只是位置；目录可独立创建、改名、删除，细节见[同步逻辑](Sync-Logic)；
+- 房间缓存：同步目录 `SyncFolder/<房间号>` 与状态库 `db/<房间号>.db` 成对存在。「设置 → 缓存 → 清空」与「退出房间时清理缓存」都会同时删除目录和状态库；目录清理失败时保留状态库，避免留下无状态的半套数据。
 
 ## 四、设计取舍
 
@@ -79,6 +81,8 @@
 | 主机离线静默待机 | 不打扰用户，回探恢复后自动回到房间 |
 | 权限只作用于同步 | 投递独立于同步逻辑，权限/模式不干预复制粘贴 |
 | 跨通道互斥让位 | 防止同一文件被两个通道重复投递，收敛确定 |
+| 文件与目录同为一等身份 | 目录需要独立创建、改名、删除；路径会变，身份不变 |
+| 墓碑按「路径 + 身份」双键判定 | 宁可保留副本，也不按路径误删同名新文件 |
 
 ---
 
@@ -153,7 +157,9 @@ Clipboard text delivery is broadcast directly over the mesh (`CLIPBOARD_TEXT_SIG
 - `config.json`: UI style, dark mode, language, etc. (auto-saved);
 - Room permissions: each end's own level is persisted per room by `UserConfig.get_room_perm / set_room_perm` as an initial value only; the host-side "new-end default + per-end override table" lives in memory for the room session, is recovered from ends when the host returns, and is never written to `config.json`;
 - Room password: only its SHA256 digest is held in memory (`UserConfig.set_room_password / verify_room_password`), never written to `config.json`;
-- Sync state: `FileStateStore` handles state storage and reconciliation (see [Sync-Logic](Sync-Logic)).
+- Sync state: `FileStateStore` handles state storage and reconciliation (see [Sync-Logic](Sync-Logic));
+- Object identity: both files and directories use `file_id` as their unique identity while the path is only a location; directories can be created, renamed and deleted on their own — see [Sync-Logic](Sync-Logic);
+- Room cache: the sync folder `SyncFolder/<room_code>` and the state database `db/<room_code>.db` exist as a pair. Both "Settings → Cache → Clear" and "clear cache on room exit" remove the directory and the database together; if directory cleanup fails the database is kept, so no half-set of data is left behind.
 
 ## 4. Design Trade-offs
 
@@ -163,3 +169,5 @@ Clipboard text delivery is broadcast directly over the mesh (`CLIPBOARD_TEXT_SIG
 | Silent standby on host offline | Non-intrusive; probing recovers automatically |
 | Permissions apply to sync only | Delivery is independent of sync; permissions/modes never block copy-paste |
 | Cross-channel mutex yield | Prevents double delivery of the same file; deterministic convergence |
+| Files and directories are both first-class identities | Directories need independent create/rename/delete; the path changes, the identity does not |
+| Tombstones keyed by "path + identity" | Prefer keeping a copy over deleting a same-named new file by path |

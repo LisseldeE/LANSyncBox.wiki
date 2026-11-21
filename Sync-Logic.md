@@ -10,16 +10,25 @@
 
 ```text
 FileState = {
-    name, op_no, state, exists,
+    name, file_id, is_dir, op_no, state, exists,
     clock, ts, vv,
     bytes_vv, bytes_clock, bytes_ts,
 }
 ```
 
+- `file_id`：对象身份，全局唯一。`name` 只是当前路径，改名/移动不改变身份；
+- `is_dir`：目录标记。目录与文件一样拥有身份、版本与墓碑，是一等对象；
 - `op_no / clock`：端内单调递增的版本号与全局序号；
 - `vv`：版本向量（每端一份计数），用于判断"我见过的状态是否已覆盖你"；
 - `exists=False`：表达删除，即**删除墓碑**，在端间随状态一起传播，避免已删除文件被旧状态复活；
 - `bytes_*`：记录文件字节层面的版本，用于冲突裁决后的拉取判定。
+
+### 对象身份
+
+- 文件与目录都由创建方分配 `file_id`；接收端沿用信号里的身份，绝不自行补发新身份；
+- 本地添加文件夹时，`emit()` 把「`add` 且磁盘上是目录」规范化为 `dir_create`，保证**文件夹根目录**也登记身份；子目录由 `rglob('*')` 逐个发 `dir_create`，遍历不含根目录，不会重复登记；
+- 接收端 `_apply()` 对不含 `file_id` 的分发信号**整条拒收**并记录日志（旧通道不带身份），避免新旧版本混跑时凭空生成分叉身份；
+- 目录改名 = 整棵子树路径迁移 + 每个子项版本递增；快照采纳改名时同样迁移子树状态，防止回归端把旧路径重新拉回。
 
 ### 四层仲裁
 
@@ -34,19 +43,29 @@ FileState = {
 
 ### 状态分发
 
-- 本地文件新增/修改/删除 → `Distributor.emit()` 递增 `op_no / clock`、构造 `vv`，生成 `DISTRIBUTE_SIGNAL`（content 含 `src_id, op_no, op, file, state, clock, ts, vv`）向 mesh 直连对端广播；
+- 本地文件/目录新增、修改、删除、改名 → `Distributor.emit()` 递增 `op_no / clock`、构造 `vv`，生成 `DISTRIBUTE_SIGNAL`（content 含 `src_id, op_no, op, file, state, clock, ts, vv, id, is_dir?`）向 mesh 直连对端广播；`op` 取 `add/change/delete/rename/move/dir_create`，`id` 为对象身份；
 - 对端 `_apply()`：先按四层仲裁裁决，胜出则覆盖本地状态并**防回声转发**给其它对端，败则忽略；裁决需要拉取对方文件时上报 `conflict_pull_requested`；
 - `emit_pulled()`：自同步拉取完成后记录本地状态，更新 `bytes_vv / bytes_clock / bytes_ts` 并广播回执；
 - **计数单调性（26.9C2）**：应用远端版本时 `_clocks` 步进到已应用版本（Lamport 收信步进），且按路径的操作计数与时钟在条目收敛清理（`remove_state`）时保留、不归零。否则删除后同名重建会复用过低版本号，被对端墓碑去重丢弃或反向删除，形成删除-重建震荡。
 
+### 目录的创建、改名与删除
+
+- 目录创建走 `dir_create`，接收端建目录并登记 `is_dir=True` 的身份；**空目录不做内容拉取**，因此目录身份完全依赖该信号与对账补齐；
+- 目录改名只发一条带 `old/new` 的 `rename`，接收端整棵子树迁移路径，子项版本递增；
+- 目录删除只发一条带 `is_dir` 的目录删除信号，接收端**只对空目录执行 `rmdir`，绝不 `rmtree`**；子项由各自的删除信号删除；
+- 空目录清理分两层：文件删空后 `_prune_empty_dirs()` 自底向上收敛；目录删除信号由 `_prune_deleted_dir_tree()` 后序遍历清空壳。两者遇到「版本比删除信号更新」的活目录（删除后并发新建）一律保留；
+- 信号顺序不敏感：目录删除根会登记在内存中，后续子项删除到达时重试清理，因此目录信号先到、文件信号后到也能收敛；
+- Windows 只读属性会让 `rmdir` / `rename` 报 `WinError 5`，两处清理均先清只读位再重试；POSIX 上改为在原有权限上叠加属主写位，保留原 `r/x`。
+
 ### 对账
 
 - 端间经 `FILE_STATE_REQ` / `FILE_STATE_RESP` 周期性或按需交换状态清单（`handle_state_resp()`）；
+- **墓碑是「路径 + `file_id`」双键**：身份或路径不匹配时只记删除知识、不动磁盘，防止按路径误删同名新文件。代价是离线期间「先改名/移动、后删除」的对象，回归端旧路径上的副本不会被自动回收——这是已确认的取舍：宁留副本，不追着删。身份的唯一依据仍是 `file_id`，路径只负责定位与防误删；
 - 对账处理四类结果：冲突覆盖拉取、本地缺失文件拉取、补收删除墓碑、墓碑收敛清理；
 - **墓碑收敛清理走在线闸门**：清理不随单条对账即时执行，而是收口到本轮末尾——`_finish_round()` 判定所有直连端均已应答后调用 `_cleanup_converged()`。三条件同时成立才移除删除条目：本轮所有直连端均已应答、无人声明该路径仍存在、本端磁盘已删。缺席端（未直连/未应答）回归前一律保留墓碑，使其陈旧 `add` 继续被删除版本压制，不复活已删内容；
 - **补删磁盘残留**：墓碑已记但磁盘删除曾失败（句柄占用等）的路径，由对账线程每拍调用一次 `Distributor.retry_pending_deletes(limit=1)` 重试删除，限速处理防止长阻塞与日志刷屏；
 - **启动清扫**：`FileStateStore.__init__` 在创建拉取 worker 池前调用 `sweep_transient_temp()`，删除同步目录内遗留的传输临时文件（`.tcp_<名>.part`），跳过点号开头目录、不碰用户自有的 `.tmp` 等文件；
-- 空目录兜底（26.9C2）：`exists` 且为目录的条目不进快照，故它们仅靠 `dir_create` 信号同步，信号丢失即永久分叉。对账时 `FILE_STATE_REQ` 附带本端目录名清单、`FILE_STATE_RESP` 回「对端有而请求方无」的差异集，请求方据此补建并扩散；判定全在请求方本地（已有条目/删除墓碑/祖先已删/同名文件占位 → 跳过），故不会复活已删目录；
+- 空目录对账（26.11C3）：显式目录身份（`is_dir=True`）同样进入 `FILE_STATE_RESP` 快照，不再只依赖 `dir_create` 信号；`FILE_STATE_REQ` 另附本端目录名清单、`FILE_STATE_RESP` 回「对端有而请求方无」的差异集作为兜底。判定全在请求方本地（已有条目/删除墓碑/祖先已删/同名文件占位 → 跳过），故不会复活已删目录；
 - 对账只发生在 mesh 直连端之间，**不依赖主机**。
 
 ### 差异拉取与断点续传
@@ -81,7 +100,7 @@ FileState = {
 - 同步目录固定，创建/加入房间时自动创建，无需手动选择；
 - 收集模式属于同步逻辑，权限档位（rw/ro）对收集同样生效；
 - 断点续传端到端直连；
-- 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.11C2`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
+- 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.11C3`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
 
 ---
 
@@ -97,16 +116,25 @@ Each file has a state record `FileState` per end (`sync/vector.py`):
 
 ```text
 FileState = {
-    name, op_no, state, exists,
+    name, file_id, is_dir, op_no, state, exists,
     clock, ts, vv,
     bytes_vv, bytes_clock, bytes_ts,
 }
 ```
 
+- `file_id`: the object identity, globally unique. `name` is only the current path; renames/moves do not change identity;
+- `is_dir`: directory marker. Directories carry identity, versions and tombstones just like files and are first-class objects;
 - `op_no / clock`: monotonically increasing per-end version number and global sequence;
 - `vv`: version vector (one counter per end) used to tell whether a state seen locally already covers yours;
 - `exists=False`: expresses deletion — a **tombstone**, propagated with states between ends so deleted files are not resurrected by stale states;
 - `bytes_*`: record byte-level versions for pull decisions after arbitration.
+
+### Object Identity
+
+- Both files and directories are assigned a `file_id` by their creator; receivers always adopt the identity carried by the signal and never mint a new one on their own;
+- When a folder is added locally, `emit()` normalizes "`add` whose on-disk target is a directory" into `dir_create`, guaranteeing the **folder root** is registered too; subdirectories are emitted one by one via `rglob('*')`, which excludes the root and never registers it twice;
+- `_apply()` rejects any distribution signal without a `file_id` outright and logs it (legacy channels carry no identity), preventing forked identities when old and new versions run side by side;
+- A directory rename migrates the whole subtree's paths and bumps every child's version; adopting a rename during reconciliation migrates subtree states as well, so a returning end cannot pull the old path back.
 
 ### Four-Layer Arbitration
 
@@ -121,19 +149,29 @@ The same rule is applied in `Distributor._apply()` when applying remote signals 
 
 ### State Distribution
 
-- A local add/modify/delete → `Distributor.emit()` bumps `op_no / clock`, builds `vv`, and broadcasts a `DISTRIBUTE_SIGNAL` (content: `src_id, op_no, op, file, state, clock, ts, vv`) to direct mesh peers;
+- A local add/modify/delete/rename of a file or directory → `Distributor.emit()` bumps `op_no / clock`, builds `vv`, and broadcasts a `DISTRIBUTE_SIGNAL` (content: `src_id, op_no, op, file, state, clock, ts, vv, id, is_dir?`) to direct mesh peers; `op` is one of `add/change/delete/rename/move/dir_create`, and `id` is the object identity;
 - On the receiving side, `_apply()` arbitrates first; on a win it overwrites the local state and re-forwards (**anti-echo**) to other peers; on a loss it ignores; if arbitration requires pulling the peer's file it raises `conflict_pull_requested`;
 - `emit_pulled()` records the local state after a self-sync pull, updates `bytes_vv / bytes_clock / bytes_ts`, and broadcasts the receipt;
 - **Counter monotonicity (26.9C2)**: applying a remote version steps `_clocks` up to the applied version (Lamport receive-step), and the per-path operation counter and clock are retained — not reset — when a converged entry is pruned (`remove_state`). Otherwise a same-name recreate after deletion reuses an overly low version number, is dropped by a peer's tombstone dedup or deleted back, and causes delete–recreate oscillation.
 
+### Directory Create, Rename and Delete
+
+- Directories are created via `dir_create`; the receiver creates the directory and registers an identity with `is_dir=True`. **Empty directories are never content-pulled**, so their identity relies entirely on this signal plus reconciliation backfill;
+- A directory rename sends a single `rename` carrying `old/new`; the receiver migrates the whole subtree's paths and bumps each child's version;
+- A directory delete sends a single signal carrying `is_dir`; the receiver **only calls `rmdir` on empty directories and never `rmtree`** — children are removed by their own delete signals;
+- Empty-directory cleanup has two layers: after files are removed, `_prune_empty_dirs()` converges bottom-up; directory delete signals are handled by `_prune_deleted_dir_tree()` sweeping shells in post-order. Both preserve any live directory whose version is newer than the delete signal (concurrently re-created after deletion);
+- Signal order does not matter: a directory delete root is registered in memory and cleanup is retried when later child deletes arrive, so "directory signal first, file signals later" still converges;
+- On Windows the read-only attribute makes `rmdir` / `rename` fail with `WinError 5`; both cleanup paths clear the read-only bit and retry. On POSIX the owner write bit is added while preserving the original `r/x`.
+
 ### Reconciliation
 
 - Ends exchange state lists via `FILE_STATE_REQ` / `FILE_STATE_RESP`, periodically or on demand (`handle_state_resp()`);
+- **A tombstone is keyed by "path + `file_id`"**: when either the identity or the path does not match, the end only records the delete knowledge and leaves the disk untouched, so a same-named new file is never deleted by path. The trade-off: an object renamed/moved and then deleted while the peer was offline leaves a copy at the old path on a returning end, which is not reclaimed automatically — a confirmed decision: keep the copy rather than chase and delete it. Identity is still determined solely by `file_id`; the path only locates and guards against misdeletion;
 - Reconciliation handles four outcomes: conflict-overwrite pull, missing-file pull, tombstone backfill, and tombstone convergence pruning;
 - **Tombstone convergence pruning goes through an online gate**: pruning is not done per individual reconciliation, but closed at the end of a round — `_finish_round()` calls `_cleanup_converged()` once every direct peer has answered. A delete entry is removed only when three conditions hold together: every direct peer answered this round, nobody claimed the path still exists, and the local disk copy is gone. Until an absent peer (not directly linked / not answering) returns, its tombstone is always kept so that the peer's stale `add` stays suppressed by the delete version and cannot resurrect deleted content;
 - **Pending-delete retry**: when a tombstone is recorded but the on-disk delete once failed (handle in use, etc.), the reconcile thread calls `Distributor.retry_pending_deletes(limit=1)` once per tick to retry, rate-limited to avoid long blocking and log spam;
 - **Startup sweep**: `FileStateStore.__init__` calls `sweep_transient_temp()` before creating the pull worker pool, deleting leftover transfer temp files (`.tcp_<name>.part`) inside the sync folder, skipping dot-prefixed directories and leaving user files such as `.tmp` untouched;
-- Empty-directory fallback (26.9C2): entries that `exists` and are directories are excluded from the snapshot, so they rely solely on `dir_create` signals and diverge permanently once a signal is lost. During reconciliation `FILE_STATE_REQ` carries the local directory-name list and `FILE_STATE_RESP` returns the difference set of directories the peer has but the requester lacks; the requester backfills them and propagates the creation. All decisions are made locally on the requester (existing entry / delete tombstone / deleted ancestor / name taken by a file → skip), so deleted directories are never resurrected;
+- Empty-directory reconciliation (26.11C3): explicit directory identities (`is_dir=True`) now also appear in the `FILE_STATE_RESP` snapshot and no longer rely solely on `dir_create` signals. `FILE_STATE_REQ` still carries the local directory-name list and `FILE_STATE_RESP` returns the difference set of directories the peer has but the requester lacks as a fallback. All decisions are made locally on the requester (existing entry / delete tombstone / deleted ancestor / name taken by a file → skip), so deleted directories are never resurrected;
 - Reconciliation runs only between direct mesh peers, **without the host**.
 
 ### Diff Pull & Resume
@@ -168,4 +206,4 @@ Only one delivery channel is allowed per end per file:
 - The sync folder is fixed and auto-created on room create/join; no manual selection;
 - Collect mode belongs to the sync logic; permission levels (rw/ro) apply to collecting as well;
 - Resumable transfer runs end-to-end directly;
-- On joining a room only `SYNC_LOGIC_VERSION` (currently `26.11C2`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.
+- On joining a room only `SYNC_LOGIC_VERSION` (currently `26.11C3`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.
