@@ -2,15 +2,28 @@
 
 本页按「症状 → 可能原因 → 处理步骤」给出排障流程。涉及的概念解释（如主机离线、多端并发、删除同步）见[常见问题 FAQ](FAQ)，此处不重复。
 
+## 故障速查
+
+| 症状 | 先查什么 | 详情 |
+| --- | --- | --- |
+| 搜不到房间 / 无法连接 / 找不到设备 | 同一局域网、房间内至少 1 个端在线、防火墙放行、AP 隔离 | 见第一节 |
+| 加入房间被拒绝 | 版本不一致，或密码错误（区分大小写） | 见第二节 |
+| 文件不同步 / 同步没有更新 | 文件是否在同步列表、同房间同版本、对方是否在线 | 见第三节 |
+| 粘贴没有反应 / 投递失败 | 接收端是否在线、是否同房间、投递是否完成 | 见第四节 |
+| 清空缓存后文件不见了 | 缓存就是同步目录，清空不可撤销 | 见第七节 |
+| 删除后残留空目录 / 改名失败 | 文件是否被其他程序占用、版本是否最新 | 见第九节 |
+| macOS 提示无法打开 | 应用未签名，右键打开或点「仍要打开」 | 见第八节 |
+
 ## 一、两端无法发现对方 / 加入房间失败
 
-**可能原因**：不在同一局域网；多级路由器、AP 隔离限制；防火墙拦截；手动指定 IP 不准确。
+**可能原因**：不在同一局域网；房间里没有任何在线设备（所有端都退出后，房间不会被扫描到）；多级路由器、AP 隔离限制；防火墙拦截；手动指定 IP 不准确。
 
 **处理步骤**：
 1. 确认两端连接在同一路由器 / 同一局域网，可互相 ping 通；
-2. 检查防火墙已放行本程序通信（首次运行弹窗请选择允许）；
-3. 若仍失败，尝试手动指定对方 IP 加入；
-4. 仍失败，确认两端为同一版本（见下「加入被拒」）。房间列表中若出现灰色指示条并标注「不可加入」，说明该房间的同步逻辑版本与本机不同，升级后即可加入。
+2. 确认房间里至少有一台设备在线：房间由在线成员应答发现，所有设备都退出后不会被扫描到；
+3. 检查防火墙已放行本程序通信（首次运行弹窗请选择允许）；
+4. 若仍失败，尝试手动指定对方 IP 加入；
+5. 仍失败，确认两端为同一版本（见下「加入被拒」）。房间列表中若出现灰色指示条并标注「不可加入」，说明该房间的同步逻辑版本与本机不同，升级后即可加入。
 
 ## 二、加入房间被拒绝
 
@@ -95,15 +108,28 @@
 
 This page walks through problems as "symptom → possible causes → steps". Conceptual explanations (host offline, concurrent edits, deletion sync) live in the [FAQ](FAQ) and are not repeated here.
 
+## Quick Reference
+
+| Symptom | Check first | Details |
+| --- | --- | --- |
+| Room not found / cannot connect / devices not discovered | Same LAN, at least one end online in the room, firewall allowed, AP isolation | See section 1 |
+| Join rejected | Version mismatch, or wrong password (case-sensitive) | See section 2 |
+| Files out of sync / sync not updating | Files in the sync list, same room and version, peer online | See section 3 |
+| Pasting does nothing / delivery fails | Receiver online, same room, delivery finished | See section 4 |
+| Files missing after clearing the cache | The cache is the sync folder; clearing is irreversible | See section 7 |
+| Empty folders left after delete / rename fails | File in use by another program, version up to date | See section 9 |
+| macOS says the app cannot be opened | App is unsigned; right-click Open or "Open Anyway" | See section 8 |
+
 ## 1. Two Devices Cannot Find Each Other / Join Fails
 
-**Possible causes**: not on the same LAN; multi-level routers or AP isolation; firewall blocking; inaccurate manual IP.
+**Possible causes**: not on the same LAN; no device online in the room (once all devices exit, the room cannot be discovered); multi-level routers or AP isolation; firewall blocking; inaccurate manual IP.
 
 **Steps**:
 1. Confirm both devices are on the same router / same LAN and can ping each other;
-2. Check that the firewall allows the program's traffic (choose Allow if prompted on first run);
-3. If it still fails, try joining with the peer's IP manually;
-4. If it still fails, confirm both ends run the same version (see "Join Rejected" below). A room shown with a grey bar and "Not joinable" in the list means its sync logic version differs from yours; upgrade to join it.
+2. Confirm at least one device in the room is online: rooms are discovered via online members, and once all devices exit the room cannot be discovered;
+3. Check that the firewall allows the program's traffic (choose Allow if prompted on first run);
+4. If it still fails, try joining with the peer's IP manually;
+5. If it still fails, confirm both ends run the same version (see "Join Rejected" below). A room shown with a grey bar and "Not joinable" in the list means its sync logic version differs from yours; upgrade to join it.
 
 ## 2. Join Rejected
 

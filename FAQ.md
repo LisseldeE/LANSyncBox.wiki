@@ -22,7 +22,7 @@ Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）。
 可以，密码为可选项。创建房间时可填写密码，其他设备加入时会要求输入。密码属于房间属性，与主机无关：主机重新回到自己创建的房间时同样需要验证密码。密码仅用于加入房间时的身份验证，不用于数据加密。
 
 **扫描不到房间、无法加入怎么办？**
-局域网环境可能受多级路由器、AP 隔离等限制，导致部分网络下无法扫描到房间或无法加入。遇到该情况请依次确认：两端设备连接在同一路由器 / 同一局域网；防火墙已放行本程序所需通信（首次运行时若弹出防火墙提示，请选择允许）。如遇此类情况可尝试手动指定IP。加入过的房间号会保留在历史记录中，若曾手动指定 IP 成功连接，该 IP 也会一并保留，便于再次加入。若房间列表中出现灰色指示条并标注「不可加入」，说明对方同步逻辑版本与本机不同，升级后即可加入。
+局域网环境可能受多级路由器、AP 隔离等限制，导致部分网络下无法扫描到房间或无法加入。遇到该情况请依次确认：两端设备连接在同一路由器 / 同一局域网；房间里至少有一台设备在线（所有设备都退出后，房间不会被扫描到）；防火墙已放行本程序所需通信（首次运行时若弹出防火墙提示，请选择允许）。如遇此类情况可尝试手动指定IP。加入过的房间号会保留在历史记录中，若曾手动指定 IP 成功连接，该 IP 也会一并保留，便于再次加入。若房间列表中出现灰色指示条并标注「不可加入」，说明对方同步逻辑版本与本机不同，升级后即可加入。
 
 **主机离线后会怎样？**
 连接端进入静默待机，每 10 秒自动回探主机，并保持主机下发的权限档位（按端覆盖优先，其次新端默认档位），已连接设备间的数据面直连不受影响。
@@ -32,6 +32,9 @@ Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）。
 
 **一个房间能接入多少台设备？**
 不设硬性上限，实际可用规模取决于局域网带宽与设备性能。
+
+**手机可以访问房间文件吗？**
+可以。手机与电脑连接同一 Wi-Fi（不要使用访客网络），在电脑端打开房间的手机访问入口，扫描屏幕上的二维码即可用浏览器浏览、下载、上传、新建、移动、改名与删除文件，操作会实时同步到房间内其他设备。详见[快速上手](Getting-Started)。
 
 ## 三、同步
 
@@ -109,7 +112,7 @@ See [Getting Started](Getting-Started).
 Yes, the password is optional. You may set one when creating a room, and other devices will be asked for it when joining. The password is a room attribute unrelated to the host: the host itself must also verify the password when returning to its own room. The password is used only to authenticate the join request, not for data encryption.
 
 **The room cannot be discovered, or joining fails. What should I do?**
-A LAN environment may be limited by multi-level routers, AP isolation, and similar conditions, so in some networks the room cannot be discovered or joined. In that case, check the following in order: both devices are connected to the same router / same LAN; the firewall allows the program's traffic (if a firewall prompt appears on first run, choose Allow). If the problem persists, try manually specifying the IP address of the other device. Rooms you have joined are kept in the history list; if you once connected by manually specifying an IP, that IP is kept as well for easier re-joining. A room shown with a grey bar and "Not joinable" means its sync logic version differs from yours; upgrade to join it.
+A LAN environment may be limited by multi-level routers, AP isolation, and similar conditions, so in some networks the room cannot be discovered or joined. In that case, check the following in order: both devices are connected to the same router / same LAN; at least one device in the room is online (once all devices exit, the room cannot be discovered); the firewall allows the program's traffic (if a firewall prompt appears on first run, choose Allow). If the problem persists, try manually specifying the IP address of the other device. Rooms you have joined are kept in the history list; if you once connected by manually specifying an IP, that IP is kept as well for easier re-joining. A room shown with a grey bar and "Not joinable" means its sync logic version differs from yours; upgrade to join it.
 
 **What happens when the host goes offline?**
 Connected ends enter silent standby, probe the host every 10 seconds, and keep the permission level issued by the host (per-end override first, then the new-end default), while direct data-plane links between connected devices stay unaffected.
@@ -119,6 +122,9 @@ Usually a sync logic version mismatch or password version mismatch. Upgrade all 
 
 **How many devices can one room hold?**
 There is no hard limit; the practical scale depends on LAN bandwidth and device performance.
+
+**Can a phone access the room's files?**
+Yes. Connect the phone and the computer to the same Wi-Fi network (not a guest network), open the room's mobile-access entry on the computer, and scan the QR code on screen; you can then browse, download, upload, create, move, rename, and delete files in the browser, and changes sync to the other devices in the room in real time. See [Getting Started](Getting-Started).
 
 ## 3. Sync
 

@@ -4,6 +4,8 @@
 
 > 版本说明：LANSyncBox 标准版与 Pro 版已于 R1.2.2.0 合并为单一版本，此后仅维护 LANSyncBox 一个版本，不再区分标准版 / Pro 版。
 
+> 文档更新：本文档内容已同步至 R1.2.6.0 版本。
+
 > **官方网站：[lansyncbox.com](https://lansyncbox.com)** —— 产品介绍、功能亮点与最新版本下载。
 
 - 产品介绍与下载入口，请见[官网](https://lansyncbox.com)或仓库 README。
@@ -15,7 +17,7 @@
 
 | 页面 | 内容 |
 | --- | --- |
-| [快速上手](Getting-Started) | 安装、创建房间、加入房间、同步目录与首次同步 |
+| [快速上手](Getting-Started) | 安装、创建房间、加入房间、同步目录、手机访问与首次同步 |
 | [常见问题 FAQ](FAQ) | 高频疑问的解答 |
 | [疑难排查](Troubleshooting) | 多端不同步、文件异常、主机离线、网络分区等问题的排查方法 |
 | [投递与收集](Delivery-Collection) | 跨设备复制粘贴、收集模式与读写权限的使用说明 |
@@ -61,6 +63,8 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 
 > Version note: the LANSyncBox Standard and Pro editions were merged into a single edition in R1.2.2.0; only LANSyncBox is maintained from then on, with no Standard / Pro split.
 
+> Documentation: the content of this documentation is in sync with release R1.2.6.0.
+
 > **Official website: [lansyncbox.com](https://lansyncbox.com)** — product overview, highlights, and the latest downloads.
 
 - For the product introduction and download links, see the [official website](https://lansyncbox.com) or the repository README.
@@ -72,7 +76,7 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 
 | Page | Content |
 | --- | --- |
-| [Getting Started](Getting-Started) | Installation, creating a room, joining a room, the sync folder, and first sync |
+| [Getting Started](Getting-Started) | Installation, creating a room, joining a room, the sync folder, mobile access, and first sync |
 | [FAQ](FAQ) | Answers to frequently asked questions |
 | [Troubleshooting](Troubleshooting) | Resolving out-of-sync ends, file anomalies, host offline, and network partitions |
 | [Delivery & Collection](Delivery-Collection) | Cross-device copy and paste, collection mode, and permission control |

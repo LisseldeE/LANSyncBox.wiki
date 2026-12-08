@@ -6,7 +6,7 @@
 
 支持 Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）三个平台。
 
-- **Windows**：下载 `LANSyncBox_Setup.exe` 运行安装，或在微软应用商店搜索 `LANSyncBox` 点击安装。
+- **Windows**：下载 `LANSyncBox_Setup.exe` 运行安装，或在微软应用商店搜索 `LANSyncBox` 点击安装。首次运行若出现防火墙提示，请选择允许，否则同房间设备可能找不到这台机器。
 - **Linux**：下载 `.deb` 安装包后执行 `sudo apt install -y ./lansyncbox_*.deb`。
 - **macOS（Apple Silicon）**：下载 `LANSyncBox_arm64.dmg`，将 `LANSyncBox.app` 拖入「应用程序」。应用未经 Apple 签名与公证，首次启动会被系统拦截，请右键点击应用选择「打开」，或前往「系统设置 → 隐私与安全性」点击「仍要打开」。
 - **GitHub Releases**：访问 <https://github.com/LisseldeE/LANSyncBox/blob/main/downloadwizard/zh_cn.md>，下载对应平台安装包，按提示完成安装。
@@ -22,6 +22,7 @@
 1. 在另一台设备上点击「加入房间」。
 2. 输入房间号，等待连接建立；也可从历史房间列表中选择曾加入过的房间。
 3. 若主机离线：连接端进入静默待机，每 10 秒自动回探主机，期间保持主机下发的权限档位（按端覆盖优先，其次新端默认档位）；已连接设备间的同步不受影响。
+4. 若房间列表中出现灰色指示条并标注「不可加入」，说明对方同步逻辑版本与本机不同，将各端升级到同一版本后即可加入。
 
 ## 四、同步目录
 
@@ -45,7 +46,19 @@
 - 尾缀 4 位取自该端 `end_id` 前缀，用于区分昵称恰好相同、实为不同端的设备。
 - 主机「权限管理」面板同样以昵称显示各端，悬浮可查看对应 IP。
 
-## 七、常用操作
+## 七、手机访问
+
+手机无需安装客户端，用浏览器即可管理房间文件：
+
+1. 确认手机与电脑连在同一个 Wi-Fi，不要使用访客网络。
+2. 在电脑端打开房间的手机访问入口，屏幕上出现二维码。
+3. 用手机扫码进入房间，即可浏览文件列表。
+
+进入后可以下载、上传、新建、移动、改名与删除文件，操作会实时同步到房间内其他设备。
+
+> 打不开时，先确认两端在同一网段，再检查路由器是否开启了 AP 隔离。
+
+## 八、常用操作
 
 | 操作 | 说明 |
 | --- | --- |
@@ -56,7 +69,7 @@
 | 收集模式 | 连接端单向提交共享，不反向广播到其它设备 |
 | 读写权限 | 按设备授予读写或只读权限 |
 
-## 八、遇到问题
+## 九、遇到问题
 
 - 主机离线、多端不同步、投递失败等问题的排查方法，见[常见问题 FAQ](FAQ) 与[疑难排查](Troubleshooting)。
 
@@ -70,7 +83,7 @@ This page covers installing LANSyncBox, setting up a room, and performing your f
 
 Supported on Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 
-- **Windows**: download and run the `LANSyncBox_Setup.exe` installer, or open Microsoft Store, search for `LANSyncBox`, and click Install.
+- **Windows**: download and run the `LANSyncBox_Setup.exe` installer, or open Microsoft Store, search for `LANSyncBox`, and click Install. If a firewall prompt appears on first run, choose Allow; otherwise other devices in the room may not find this machine.
 - **Linux**: download the `.deb` package and run `sudo apt install -y ./lansyncbox_*.deb`.
 - **macOS (Apple Silicon)**: download `LANSyncBox_arm64.dmg` and drag `LANSyncBox.app` into Applications. The app is not signed or notarized by Apple, so the first launch is blocked — right-click the app and choose Open, or go to System Settings → Privacy & Security and click "Open Anyway".
 - **GitHub Releases**: visit <https://github.com/LisseldeE/LANSyncBox/blob/main/downloadwizard/en.md>, download the installer for your platform, and follow the on-screen instructions.
@@ -86,6 +99,7 @@ Supported on Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 1. On another device, click "Join Room".
 2. Enter the room number and wait for the connection to be established; you may also pick a previously joined room from the history list.
 3. If the host is offline: connected ends enter silent standby and probe the host every 10 seconds, keeping the permission level issued by the host (per-end override first, then the new-end default); syncing between connected devices is unaffected.
+4. If a room appears with a grey bar and "Not joinable" in the list, its sync logic version differs from yours; upgrade all devices to the same version to join.
 
 ## 4. Sync Folder
 
@@ -109,7 +123,19 @@ The endpoint list shows a **nickname** instead of the IP, making devices easy to
 - The 4-character suffix comes from that end's `end_id` prefix, distinguishing devices whose nicknames happen to match.
 - The host's "Permissions" panel also shows nicknames; hover to see the matching IP.
 
-## 7. Common Operations
+## 7. Mobile Access
+
+No client install is needed on the phone — use a browser to manage the room's files:
+
+1. Make sure the phone and the computer are on the same Wi-Fi network (not a guest network).
+2. On the computer, open the room's mobile-access entry; a QR code appears on screen.
+3. Scan the code with the phone to enter the room and browse the file list.
+
+Once in, you can download, upload, create, move, rename, and delete files; changes sync to the other devices in the room in real time.
+
+> If it does not open, first make sure both devices are on the same subnet, then check whether the router has AP isolation enabled.
+
+## 8. Common Operations
 
 | Operation | Description |
 | --- | --- |
@@ -120,6 +146,6 @@ The endpoint list shows a **nickname** instead of the IP, making devices easy to
 | Collection mode | Connected clients submit one-way, without broadcasting back to other devices |
 | Permission control | Grant read-write or read-only per device |
 
-## 8. If Something Goes Wrong
+## 9. If Something Goes Wrong
 
 For host-offline behavior, out-of-sync ends, delivery failures, and other issues, see the [FAQ](FAQ) and [Troubleshooting](Troubleshooting) pages.
