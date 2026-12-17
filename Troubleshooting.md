@@ -11,6 +11,7 @@
 | 文件不同步 / 同步没有更新 | 文件是否在同步列表、同房间同版本、对方是否在线 | 见第三节 |
 | 粘贴没有反应 / 投递失败 | 接收端是否在线、是否同房间、投递是否完成 | 见第四节 |
 | 清空缓存后文件不见了 | 缓存就是同步目录，清空不可撤销 | 见第七节 |
+| 更换缓存位置失败 / 迁移卡住 | 目标目录为空、可写、空间足够，迁移中勿关闭程序 | 见第十节 |
 | 删除后残留空目录 / 改名失败 | 文件是否被其他程序占用、版本是否最新 | 见第九节 |
 | macOS 提示无法打开 | 应用未签名，右键打开或点「仍要打开」 | 见第八节 |
 
@@ -82,7 +83,8 @@
 **处理步骤**：
 1. 清空操作不可撤销，且清空后该房间文件需重新同步获取；
 2. 若清空后发现文件丢失，请让其它同房间设备在线触发重新同步；
-3. 重要文件建议另存备份，避免依赖单一节点。
+3. 重要文件建议另存备份，避免依赖单一节点；
+4. 缓存位置可能已被改为自定义目录，可在「设置 → 缓存」查看「当前缓存位置」。
 
 ## 八、macOS 提示"无法打开，因为无法验证开发者"
 
@@ -102,6 +104,17 @@
 2. 升级前已残留的空目录需手动删除一次（资源管理器删除时确认「继续」即可）；
 3. 验证方式：查看文件夹「属性」，或看属性数值是否包含 `0x01`（只读位）。
 
+## 十、更换缓存位置失败或迁移卡住
+
+**可能原因**：目标目录非空；目标目录只读或无权写入；目标磁盘剩余空间不足；迁移过程中关闭了程序；选择了当前数据目录（或当前缓存目录）及其子目录。
+
+**处理步骤**：
+1. 目标目录需为空或尚不存在，程序会在所选目录下创建 `LANSyncBox_Files`；
+2. 确认目标磁盘剩余空间不小于当前缓存占用（缓存大小显示在主界面底部与设置页）；
+3. 迁移期间不要关闭程序，关闭主窗口会被拦截；
+4. 迁移失败会自动回滚，原数据保留在旧位置，处理后重新选择即可；
+5. 完成后在「设置 → 缓存」确认「当前缓存位置」与新目录的占用情况。
+
 ---
 
 # Troubleshooting (English)
@@ -117,6 +130,7 @@ This page walks through problems as "symptom → possible causes → steps". Con
 | Files out of sync / sync not updating | Files in the sync list, same room and version, peer online | See section 3 |
 | Pasting does nothing / delivery fails | Receiver online, same room, delivery finished | See section 4 |
 | Files missing after clearing the cache | The cache is the sync folder; clearing is irreversible | See section 7 |
+| Changing cache location fails / migration stuck | Target folder empty, writable, enough space; keep the app open | See section 10 |
 | Empty folders left after delete / rename fails | File in use by another program, version up to date | See section 9 |
 | macOS says the app cannot be opened | App is unsigned; right-click Open or "Open Anyway" | See section 8 |
 
@@ -188,7 +202,8 @@ Connected ends enter silent standby and probe the host every 10 seconds; they ke
 **Steps**:
 1. Clearing is irreversible, and the room's files must be re-synced afterwards;
 2. If files are missing, bring another device in the same room online to trigger re-sync;
-3. Keep backups of important files rather than relying on a single node.
+3. Keep backups of important files rather than relying on a single node;
+4. The cache location may have been changed to a custom folder; check "Current cache location" in Settings → Cache.
 
 ## 8. macOS Says the App Cannot Be Opened Because the Developer Cannot Be Verified
 
@@ -207,3 +222,14 @@ Connected ends enter silent standby and probe the host every 10 seconds; they ke
 1. Upgrade to `26.11C3` or later: deletes and renames now clear the read-only attribute and retry;
 2. Empty directories left by older versions must be removed manually once (confirming the Explorer delete prompt is enough);
 3. To verify: check the folder's Properties, or whether its attribute value contains `0x01` (the read-only bit).
+
+## 10. Changing the Cache Location Fails or Migration Is Stuck
+
+**Possible causes**: the target folder is not empty; the target folder is read-only or not writable; the target disk lacks free space; the app was closed during migration; the current data folder (or current cache folder) or one of its subfolders was selected.
+
+**Steps**:
+1. The target folder must be empty or not exist yet; the app creates `LANSyncBox_Files` under the folder you pick;
+2. Make sure the target disk has at least as much free space as the current cache size (shown at the bottom of the main window and in Settings);
+3. Do not close the app during migration; closing the main window is blocked;
+4. A failed migration rolls back automatically and keeps the original data in the old location — choose again after fixing the cause;
+5. When done, confirm "Current cache location" and the new folder's size in Settings → Cache.

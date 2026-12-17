@@ -4,7 +4,7 @@
 
 > 版本说明：LANSyncBox 标准版与 Pro 版已于 R1.2.2.0 合并为单一版本，此后仅维护 LANSyncBox 一个版本，不再区分标准版 / Pro 版。
 
-> 文档更新：本文档内容已同步至 R1.2.6.0 版本。
+> 文档更新：本文档内容已同步至 R1.2.7.0 版本。
 
 > **官方网站：[lansyncbox.com](https://lansyncbox.com)** —— 产品介绍、功能亮点与最新版本下载。
 
@@ -35,6 +35,7 @@
 
 ## 高频问题
 
+- **同步文件存在哪里**：默认位于用户主目录的 `LANSyncBox/SyncFolder/<房间号>`；首次启动可选择自定义缓存位置（`<所选目录>/LANSyncBox_Files`），之后也能在「设置 → 缓存 → 缓存位置」更换并自动迁移。
 - **主机离线时的行为**：连接端进入静默待机（每 10 秒回探主机），数据面 mesh 直连不受影响，并保持主机下发的权限档位（按端覆盖优先，其次新端默认档位）。
 - **多端同时修改同一文件**：依据版本向量、逻辑时钟、时间戳、设备标识四层仲裁，最终收敛一致，不丢不重。
 - **投递显示「已取消」**：接收端主动取消属于显式握手，为正常行为，并非网络故障。
@@ -63,7 +64,7 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 
 > Version note: the LANSyncBox Standard and Pro editions were merged into a single edition in R1.2.2.0; only LANSyncBox is maintained from then on, with no Standard / Pro split.
 
-> Documentation: the content of this documentation is in sync with release R1.2.6.0.
+> Documentation: the content of this documentation is in sync with release R1.2.7.0.
 
 > **Official website: [lansyncbox.com](https://lansyncbox.com)** — product overview, highlights, and the latest downloads.
 
@@ -94,6 +95,7 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 
 ## Frequently Asked Questions
 
+- **Where synced files are stored**: by default `LANSyncBox/SyncFolder/<room-number>` under your home directory; on first launch you can pick a custom cache location (`<chosen folder>/LANSyncBox_Files`), and it can be changed later in Settings → Cache → Cache location with automatic migration.
 - **Behavior when the host is offline**: connected ends enter silent standby (probing the host every 10 seconds), data-plane mesh links stay unaffected, and they keep the permission level issued by the host (per-end override first, then the new-end default).
 - **Multiple devices modify the same file**: arbitration runs through version vectors, logical clocks, timestamps, and device identifiers; the state converges without loss or duplication.
 - **Delivery shows "Cancelled"**: an explicit cancellation by the receiver is normal behavior, not a network failure.

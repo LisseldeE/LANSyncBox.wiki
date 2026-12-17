@@ -1,6 +1,6 @@
 # 同步逻辑
 
-本文面向开发者，描述 LANSyncBox 的同步逻辑实现。同步目录由程序固定为 `~/LANSyncBox/SyncFolder/<房间号>`（Windows 为用户主目录，Linux/macOS 同为 `~/LANSyncBox`），创建或加入房间时自动创建。
+本文面向开发者，描述 LANSyncBox 的同步逻辑实现。同步目录位于缓存根目录下的 `SyncFolder/<房间号>`：缓存根目录默认是 `~/LANSyncBox`（Windows 为用户主目录），可在首次启动向导或设置中改为 `<所选目录>/LANSyncBox_Files`；同步目录在创建或加入房间时自动创建。
 
 ## 一、端到端 mesh
 
@@ -97,7 +97,7 @@ FileState = {
 
 ## 二、共同要点
 
-- 同步目录固定，创建/加入房间时自动创建，无需手动选择；
+- 同步目录位于缓存根目录下，创建/加入房间时自动创建；缓存位置可更换，已有缓存会整体迁移；
 - 收集模式属于同步逻辑，权限档位（rw/ro）对收集同样生效；
 - 断点续传端到端直连；
 - 加入房间时仅比对 `SYNC_LOGIC_VERSION`（当前 `26.11C3`），版本不一致拒绝加入，防止不同逻辑版本间状态错乱。
@@ -106,7 +106,7 @@ FileState = {
 
 # Sync Logic (English)
 
-This page is for developers and describes how LANSyncBox implements syncing. The sync folder is fixed: `C:\Users\<username>\LANSyncBox\SyncFolder\<room_code>` on Windows, and `~/LANSyncBox/SyncFolder/<room_code>` on Linux and macOS; it is created automatically when creating or joining a room.
+This page is for developers and describes how LANSyncBox implements syncing. The sync folder is `SyncFolder/<room_code>` under the cache root: by default `~/LANSyncBox` under the user's home directory (on Windows, `C:\Users\<username>\LANSyncBox`), or `<chosen folder>/LANSyncBox_Files` after customization in the first-launch wizard or Settings; it is created automatically when creating or joining a room.
 
 ## 1. End-to-End Mesh
 
@@ -203,7 +203,7 @@ Only one delivery channel is allowed per end per file:
 
 ## 2. Common Points
 
-- The sync folder is fixed and auto-created on room create/join; no manual selection;
+- The sync folder lives under the cache root and is auto-created on room create/join; the cache location can be changed and existing cache is migrated as a whole;
 - Collect mode belongs to the sync logic; permission levels (rw/ro) apply to collecting as well;
 - Resumable transfer runs end-to-end directly;
 - On joining a room only `SYNC_LOGIC_VERSION` (currently `26.11C3`) is compared; a mismatch rejects the join to avoid state corruption between different logic versions.

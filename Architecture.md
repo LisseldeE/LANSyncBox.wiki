@@ -66,12 +66,13 @@
 
 ## 三、配置与持久化
 
-- `config.json`：界面风格、暗色模式、语言等（自动保存）；
+- `config.json`：界面风格、暗色模式、语言、缓存位置（`storage_root`）等（自动保存）；
 - 房间权限：连接端自身档位由 `UserConfig.get_room_perm / set_room_perm` 按房间持久化，仅作接入前初值；主机侧「新端默认档位 + 按端覆盖表」只存内存，随房间会话存在，主机回归时从端回传恢复，不写 `config.json`；
 - 房间密码：仅内存持有 SHA256 摘要（`UserConfig.set_room_password / verify_room_password`），不写 `config.json`；
 - 同步状态：`FileStateStore` 负责状态存储与对账（见[同步逻辑](Sync-Logic)）；
 - 对象身份：文件与目录都以 `file_id` 作为唯一身份，路径只是位置；目录可独立创建、改名、删除，细节见[同步逻辑](Sync-Logic)；
-- 房间缓存：同步目录 `SyncFolder/<房间号>` 与状态库 `db/<房间号>.db` 成对存在。「设置 → 缓存 → 清空」与「退出房间时清理缓存」都会同时删除目录和状态库；目录清理失败时保留状态库，避免留下无状态的半套数据。
+- 缓存根目录：默认 `~/LANSyncBox`，自定义时为 `<所选目录>/LANSyncBox_Files`；`SyncFolder`、`db`、`updates`、`web-cache` 统一存放在根目录下。更换位置由 `utils/storage_migration.py` 在后台复制这四个条目，复制完成才写入配置并清理旧数据，失败回滚、旧数据保留；
+- 房间缓存：同步目录 `SyncFolder/<房间号>` 与状态库 `db/<房间号>.db` 成对存在。「设置 → 缓存 → 清空」与「退出房间时清理缓存」都会同时删除目录和状态库；先删状态库，删成功才清目录，状态库删不掉则两者原样保留——避免库残留把全目录缺失判成本地删除并广播墓碑。
 
 ## 四、设计取舍
 
@@ -154,12 +155,13 @@ Clipboard text delivery is broadcast directly over the mesh (`CLIPBOARD_TEXT_SIG
 
 ## 3. Configuration & Persistence
 
-- `config.json`: UI style, dark mode, language, etc. (auto-saved);
+- `config.json`: UI style, dark mode, language, cache location (`storage_root`), etc. (auto-saved);
 - Room permissions: each end's own level is persisted per room by `UserConfig.get_room_perm / set_room_perm` as an initial value only; the host-side "new-end default + per-end override table" lives in memory for the room session, is recovered from ends when the host returns, and is never written to `config.json`;
 - Room password: only its SHA256 digest is held in memory (`UserConfig.set_room_password / verify_room_password`), never written to `config.json`;
 - Sync state: `FileStateStore` handles state storage and reconciliation (see [Sync-Logic](Sync-Logic));
 - Object identity: both files and directories use `file_id` as their unique identity while the path is only a location; directories can be created, renamed and deleted on their own — see [Sync-Logic](Sync-Logic);
-- Room cache: the sync folder `SyncFolder/<room_code>` and the state database `db/<room_code>.db` exist as a pair. Both "Settings → Cache → Clear" and "clear cache on room exit" remove the directory and the database together; if directory cleanup fails the database is kept, so no half-set of data is left behind.
+- Cache root: `~/LANSyncBox` by default, or `<chosen folder>/LANSyncBox_Files` when customized; `SyncFolder`, `db`, `updates`, and `web-cache` all live under it. Changing the location is handled by `utils/storage_migration.py`, which copies these four entries in the background, writes the config only after copying completes, then cleans the old data; on failure it rolls back and keeps the old data;
+- Room cache: the sync folder `SyncFolder/<room_code>` and the state database `db/<room_code>.db` exist as a pair. Both "Settings → Cache → Clear" and "clear cache on room exit" remove the directory and the database together; the database is removed first and the directory only after that succeeds — if the database cannot be removed, both are kept, so a stale database never treats the whole missing directory as local deletions and broadcasts tombstones.
 
 ## 4. Design Trade-offs
 

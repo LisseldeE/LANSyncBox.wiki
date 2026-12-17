@@ -39,7 +39,7 @@ Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）。
 ## 三、同步
 
 **同步的是哪个目录？**
-同步目录由程序固定，位于用户主目录下：`LANSyncBox/SyncFolder/<房间号>`（Windows 为 `C:\Users\<用户名>\LANSyncBox\SyncFolder\<房间号>`，Linux 与 macOS 为 `~/LANSyncBox/SyncFolder/<房间号>`）。创建或加入房间时自动创建，无需手动选择。
+同步目录位于「缓存位置」下的 `SyncFolder/<房间号>`。缓存位置默认是用户主目录下的 `LANSyncBox`（Windows 为 `C:\Users\<用户名>\LANSyncBox`，Linux 与 macOS 为 `~/LANSyncBox`），也可在首次启动向导或「设置 → 缓存 → 缓存位置」中改为所选目录下的 `LANSyncBox_Files`。同步目录会随创建或加入房间自动创建，无需手动选择。
 
 **在一台设备上删除文件，会同步到其它设备吗？**
 会。删除操作会传播到同房间的其它设备，各端对应文件一并删除，请谨慎操作。
@@ -74,6 +74,12 @@ Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）。
 
 **「缓存」指的是什么？**
 指 `SyncFolder` 下各房间的同步目录，即已同步文件在本机的存放位置。
+
+**缓存位置里都有什么？**
+缓存位置下包含 `SyncFolder`（各房间的同步目录）、`db`（房间状态库）、`updates`（更新安装包缓存）与 `web-cache`（网页上传临时缓存）；清空某个房间的缓存只删除该房间的同步目录与状态库。
+
+**缓存位置可以更换吗？**
+可以。打开「设置 → 缓存」，点击右上角「缓存位置」，选择默认或自定义目录后继续。已有缓存会自动迁移到新位置，迁移期间请勿关闭程序；目标目录需为空或尚不存在，空间不足或不可写时不会开始迁移，中途失败会自动回滚并保留原数据。
 
 **清空缓存会有什么影响？**
 会删除该房间目录及其中的文件，操作不可撤销，请确认后再执行。清空后该房间的文件需重新同步获取。
@@ -129,7 +135,7 @@ Yes. Connect the phone and the computer to the same Wi-Fi network (not a guest n
 ## 3. Sync
 
 **Which folder is synced?**
-The sync folder is fixed by the program, under your home directory: `LANSyncBox/SyncFolder/<room-number>` (on Windows, `C:\Users\<username>\LANSyncBox\SyncFolder\<room-number>`; on Linux and macOS, `~/LANSyncBox/SyncFolder/<room-number>`). It is created automatically when you create or join a room; no manual selection is needed.
+The sync folder is the `SyncFolder/<room-number>` folder under your cache location. The cache location defaults to `LANSyncBox` under your home directory (on Windows, `C:\Users\<username>\LANSyncBox`; on Linux and macOS, `~/LANSyncBox`), and can be changed to `LANSyncBox_Files` under any folder you choose via the first-launch wizard or Settings → Cache → Cache location. The sync folder is created automatically when you create or join a room; no manual selection is needed.
 
 **If I delete a file on one device, will it be deleted on the others?**
 Yes. Deletions propagate to the other devices in the same room, and the file is removed on each of them. Please be careful.
@@ -164,6 +170,12 @@ Check that the receiver is online, in the same room as the sender, and that the 
 
 **What does "cache" refer to?**
 It refers to the per-room sync folders under `SyncFolder` — that is, where synced files are stored locally.
+
+**What is inside the cache location?**
+The cache location holds `SyncFolder` (per-room sync folders), `db` (room state databases), `updates` (installer cache), and `web-cache` (temporary web upload cache). Clearing a room's cache deletes only that room's sync folder and state database.
+
+**Can the cache location be changed?**
+Yes. Open Settings → Cache and click "Cache location" at the top right, then choose Default or a custom folder and continue. Existing cache is migrated automatically; keep the app open during migration. The target folder must be empty or not exist yet; if space is insufficient or the target is not writable the migration does not start, and a failure midway rolls back and keeps the original data.
 
 **What happens if I clear the cache?**
 It deletes that room's folder and its files. The action is irreversible, so confirm before proceeding; the room's files will need to be re-synced afterwards.

@@ -56,6 +56,7 @@ LANSyncBox/
 │   ├── file_list_widget.py    # 文件列表控件
 │   ├── perm_dialog.py         # 权限管理对话框
 │   ├── drop_zone.py           # 拖拽区
+│   ├── storage_wizard.py      # 缓存位置向导（首次启动 / 设置页）
 │   └── ...                    # 其余对话框与控件
 │
 ├── utils/                     # 工具层
@@ -64,6 +65,7 @@ LANSyncBox/
 │   ├── transfer_queue.py      # 传输队列
 │   ├── clean_queue.py         # 异步清理队列
 │   ├── nickname.py            # 端昵称派生（end_id → 可读昵称）
+│   ├── storage_migration.py   # 缓存位置迁移（SyncFolder / db / updates / web-cache）
 │   └── global_hotkey.py       # 全局粘贴热键
 ```
 
@@ -74,7 +76,7 @@ LANSyncBox/
 ```python
 class Config:
     APP_NAME = "LANSyncBox"
-    APP_VERSION = "R1.2.3.0"
+    APP_VERSION = "R1.2.7.0"
     SYNC_LOGIC_VERSION = "26.11C3"   # 连接认证一致性校验依据
     APP_SERIAL = "P2611.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
@@ -93,6 +95,20 @@ class Config:
 ```python
 @staticmethod
 Config.get_download_wizard_url(language: str) -> str
+```
+
+```python
+# 缓存根目录：默认 ~/LANSyncBox，自定义为 <所选目录>/LANSyncBox_Files
+@staticmethod
+Config.get_storage_root_path_only() -> Path   # 只读路径，不创建目录
+@staticmethod
+Config.get_storage_root() -> Path             # 确保目录存在
+@staticmethod
+Config.get_sync_folder() -> Path              # 缓存根目录/SyncFolder
+@staticmethod
+Config.get_updates_dir() -> Path              # 缓存根目录/updates
+@staticmethod
+Config.get_web_cache_dir() -> Path            # 缓存根目录/web-cache
 ```
 
 ### 2. network/protocol.py —— 消息与编解码
@@ -500,7 +516,7 @@ LANSyncBox/
 │   ├── file_state_store.py    # FileStateStore (reconciliation)
 │   └── file_manager.py        # file ops & pull scheduling
 │
-├── ui/                        # main window, sync screen, chat panel, capsules, ...
+├── ui/                        # main window, sync screen, chat panel, cache-location wizard, ...
 │
 ├── utils/
 │   ├── clipboard_monitor.py
@@ -508,6 +524,7 @@ LANSyncBox/
 │   ├── transfer_queue.py
 │   ├── clean_queue.py
 │   ├── nickname.py
+│   ├── storage_migration.py
 │   └── global_hotkey.py
 ```
 
@@ -518,7 +535,7 @@ LANSyncBox/
 ```python
 class Config:
     APP_NAME = "LANSyncBox"
-    APP_VERSION = "R1.2.3.0"
+    APP_VERSION = "R1.2.7.0"
     SYNC_LOGIC_VERSION = "26.11C3"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
@@ -528,6 +545,20 @@ class Config:
     RETRY_DELAY = 2.0
     ROOM_CODE_LENGTH = 6
     SYNC_FOLDER_NAME = "SyncFolder"
+```
+
+```python
+# Cache root: ~/LANSyncBox by default, <chosen folder>/LANSyncBox_Files when customized
+@staticmethod
+Config.get_storage_root_path_only() -> Path   # path only, does not create it
+@staticmethod
+Config.get_storage_root() -> Path             # ensures the folder exists
+@staticmethod
+Config.get_sync_folder() -> Path              # cache root/SyncFolder
+@staticmethod
+Config.get_updates_dir() -> Path              # cache root/updates
+@staticmethod
+Config.get_web_cache_dir() -> Path            # cache root/web-cache
 ```
 
 ### protocol.py — messages & codec

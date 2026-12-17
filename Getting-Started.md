@@ -13,6 +13,8 @@
 
 ## 二、创建房间
 
+首次启动会先进入「缓存文件位置」向导，选择默认或自定义位置后进入主界面（详见第四节）。
+
 1. 在任一设备上启动应用，点击「创建房间」。
 2. 生成房间号，将其告知其它设备。
 3. 该设备即成为房间主机，负责房间管理与成员引导。
@@ -24,11 +26,16 @@
 3. 若主机离线：连接端进入静默待机，每 10 秒自动回探主机，期间保持主机下发的权限档位（按端覆盖优先，其次新端默认档位）；已连接设备间的同步不受影响。
 4. 若房间列表中出现灰色指示条并标注「不可加入」，说明对方同步逻辑版本与本机不同，将各端升级到同一版本后即可加入。
 
-## 四、同步目录
+## 四、缓存位置与同步目录
 
-- 同步目录由程序固定，无需手动选择：位于用户主目录下的 `LANSyncBox/SyncFolder/<房间号>`（Windows 为 `C:\Users\<用户名>\LANSyncBox\SyncFolder\<房间号>`，Linux 为 `~/LANSyncBox/SyncFolder/<房间号>`，macOS 为 `~/LANSyncBox/SyncFolder/<房间号>`）。
-- 创建或加入房间时，该目录会自动创建，列表内文件由同步程序管理，无需手动操作。
-- 在「设置」中可查看各房间目录的占用情况并清空缓存，或直接打开 `SyncFolder` 根目录。
+- 首次启动（含升级到 R1.2.7.0 后的首次启动）会先出现「缓存文件位置」向导，选择缓存保存在哪里：
+  - **默认**：用户主目录下的 `LANSyncBox`（Windows 为 `C:\Users\<用户名>\LANSyncBox`，Linux / macOS 为 `~/LANSyncBox`）。
+  - **自定义**：在你选择的目录下创建 `LANSyncBox_Files`（如 `D:\LANSyncBox_Files`），适合把缓存放到空间更大的磁盘。
+- 同步目录位于缓存位置下的 `SyncFolder/<房间号>`，创建或加入房间时自动创建，无需手动选择。
+- 同步文件、各房间状态库（`db`）、更新缓存与网页上传缓存都统一存放在缓存位置下。
+- 之后如需更换：打开「设置 → 缓存」，点击右上角「缓存位置」，重新选择默认或自定义。已有缓存会在确认后自动迁移到新位置，迁移期间请勿关闭程序。
+- 目标目录需为空或尚不存在，且不能选择当前数据目录（或当前缓存目录）及其子目录；空间不足或目标不可写时迁移不会开始，中途失败会自动回滚并保留原数据。
+- 在「设置 → 缓存」中还可查看各房间目录与新缓存位置的占用情况并清空缓存，或直接打开 `SyncFolder` 根目录。
 - 注意：接收投递的文件（Linux 端点击「接收」）会单独询问保存位置，与上述同步目录无关。
 
 ## 五、开始同步
@@ -90,6 +97,8 @@ Supported on Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 
 ## 2. Create a Room
 
+On first launch a "Cache Location" wizard appears; choose Default or Custom and the main window opens (see section 4).
+
 1. Launch the app on any device and click "Create Room".
 2. A room number is generated; share it with the other devices.
 3. This device becomes the room host and handles room management and member guidance.
@@ -101,11 +110,16 @@ Supported on Windows (x64), Linux (x64), and macOS (ARM64, macOS 11 or later).
 3. If the host is offline: connected ends enter silent standby and probe the host every 10 seconds, keeping the permission level issued by the host (per-end override first, then the new-end default); syncing between connected devices is unaffected.
 4. If a room appears with a grey bar and "Not joinable" in the list, its sync logic version differs from yours; upgrade all devices to the same version to join.
 
-## 4. Sync Folder
+## 4. Cache Location and Sync Folder
 
-- The sync folder is fixed by the program; no manual selection is required. It lives under your home directory: `LANSyncBox/SyncFolder/<room-number>` (on Windows, `C:\Users\<username>\LANSyncBox\SyncFolder\<room-number>`; on Linux and macOS, `~/LANSyncBox/SyncFolder/<room-number>`).
-- The folder is created automatically when you create or join a room. Files in the folder are managed by the sync program, and should not be manually modified.
-- In Settings you can view the size of each room folder, clear its cache, or open the `SyncFolder` root directly.
+- On first launch (including the first launch after upgrading to R1.2.7.0), a "Cache Location" wizard appears first, letting you choose where the cache is stored:
+  - **Default**: `LANSyncBox` under your home directory (on Windows, `C:\Users\<username>\LANSyncBox`; on Linux and macOS, `~/LANSyncBox`).
+  - **Custom**: creates `LANSyncBox_Files` under the folder you pick (e.g. `D:\LANSyncBox_Files`), handy for putting the cache on a larger disk.
+- The sync folder lives under the cache location as `SyncFolder/<room-number>`; it is created automatically when you create or join a room, with no manual selection.
+- Synced files, per-room state databases (`db`), the update cache, and the web upload cache all live under the cache location.
+- To change it later: open Settings → Cache and click "Cache location" at the top right, then choose Default or Custom again. Existing cache is migrated automatically after you confirm; keep the app open during migration.
+- The target folder must be empty or not exist yet, and cannot be the current data folder (or current cache folder) or a subfolder of either; if space is insufficient or the target is not writable the migration does not start, and a failure midway rolls back and keeps the original data.
+- Settings → Cache also shows the size of each room folder and of the new cache location, lets you clear a room's cache, and can open the `SyncFolder` root directly.
 - Note: received delivery files (via "Receive" on Linux) prompt for a separate save location, unrelated to the sync folder above.
 
 ## 5. Start Syncing
