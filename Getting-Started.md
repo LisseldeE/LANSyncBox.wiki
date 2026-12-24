@@ -72,9 +72,10 @@
 | 同步列表文件添加 | 拖拽文件至同步界面列表区域，文件将自动开始同步 |
 | 跨设备复制粘贴 | 在设备 A 复制，在设备 B 粘贴（Windows / Linux 为 `Ctrl+C` / `Ctrl+V`，macOS 为 `Cmd+C` / `Cmd+V`） |
 | 私信 | 向指定端私发文本或文件，不经主机中转 |
-| 快捷添加 | 将文件拖到顶部工具条，快速加入同步列表 |
+| 快捷添加 | 将文件拖到屏幕顶部居中区域，通过快捷添加胶囊快速加入同步列表 |
 | 收集模式 | 连接端单向提交共享，不反向广播到其它设备 |
 | 读写权限 | 按设备授予读写或只读权限 |
+| 公告与提示音 | 新公告在主界面公告入口与顶部胶囊栏提示；公告、投递、私信提示音可在设置中分别关闭 |
 
 ## 九、遇到问题
 
@@ -156,9 +157,10 @@ Once in, you can download, upload, create, move, rename, and delete files; chang
 | Add file to sync list | Drag a file onto the sync list area to start syncing it |
 | Cross-device copy & paste | Copy on device A, paste on device B (Ctrl+C / Ctrl+V on Windows / Linux, Cmd+C / Cmd+V on macOS) |
 | Private chat | Send text or files privately to a specific end, never relayed by the host |
-| Quick add | Drag a file onto the top toolbar to add it to the sync list |
+| Quick add | Drag a file onto the top-center area of the screen and use the quick-add capsule to add it to the sync list |
 | Collection mode | Connected clients submit one-way, without broadcasting back to other devices |
 | Permission control | Grant read-write or read-only per device |
+| Announcements & sounds | New announcements appear in the main-window entry and the top capsule bar; announcement, delivery, and chat sounds can each be turned off in Settings |
 
 ## 9. If Something Goes Wrong
 

@@ -84,7 +84,15 @@ Windows（x64）、Linux（x64）与 macOS（ARM64，macOS 11 及以上）。
 **清空缓存会有什么影响？**
 会删除该房间目录及其中的文件，操作不可撤销，请确认后再执行。清空后该房间的文件需重新同步获取。
 
-## 六、其他
+## 六、公告与提示音
+
+**新公告会显示在哪里？**
+新公告会显示在主界面的公告入口与屏幕顶部胶囊通知栏中，点击公告入口可查看完整内容。可在「设置 → 系统」中关闭「接收推送公告」以完全停止拉取公告，或关闭「新公告通过胶囊栏显示」仅保留主界面公告入口。
+
+**收到公告、投递或私信时有提示音，怎么关闭？**
+公告提示音与私信提示音可在「设置 → 系统」中分别关闭；投递提示音可在「设置 → 投递」或同步界面的投递设置面板中关闭。同类提示音带约 1 秒冷却，连续触发不会连续响铃。
+
+## 七、其他
 
 **如何切换界面语言？**
 使用主界面的语言切换按钮，切换结果会持久保存。
@@ -180,7 +188,15 @@ Yes. Open Settings → Cache and click "Cache location" at the top right, then c
 **What happens if I clear the cache?**
 It deletes that room's folder and its files. The action is irreversible, so confirm before proceeding; the room's files will need to be re-synced afterwards.
 
-## 6. Miscellaneous
+## 6. Announcements and Sounds
+
+**Where do new announcements appear?**
+New announcements appear in the main-window announcement entry and in the capsule notification bar at the top of the screen; click the announcement entry to view the full text. You can turn off "Receive announcements" in Settings → System to stop fetching announcements entirely, or turn off "Show new announcements in the capsule bar" to keep only the main-window announcement entry.
+
+**Announcements, deliveries, or private messages play a sound — how do I turn it off?**
+Announcement sound and chat sound can each be turned off in Settings → System; delivery sound can be turned off in Settings → Delivery or in the delivery settings panel on the sync screen. Each sound type has a short cooldown (~1 second) so repeated events do not ring continuously.
+
+## 7. Miscellaneous
 
 **How do I switch the interface language?**
 Use the language toggle on the main screen; the choice is persisted.

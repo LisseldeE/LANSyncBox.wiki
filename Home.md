@@ -4,7 +4,7 @@
 
 > 版本说明：LANSyncBox 标准版与 Pro 版已于 R1.2.2.0 合并为单一版本，此后仅维护 LANSyncBox 一个版本，不再区分标准版 / Pro 版。
 
-> 文档更新：本文档内容已同步至 R1.2.7.0 版本。
+> 文档更新：本文档内容已同步至 R1.2.8.0 版本。
 
 > **官方网站：[lansyncbox.com](https://lansyncbox.com)** —— 产品介绍、功能亮点与最新版本下载。
 
@@ -42,6 +42,7 @@
 - **已删除文件在其他设备复活**：删除操作采用墓碑裁决，不会被对账流程重新拉取。
 - **同步中断后的恢复**：保留临时文件并携带偏移量重连续传（最多 3 次），无需从头开始。
 - **加入房间被拒绝**：通常为同步逻辑版本号不匹配所致，请升级至最新版本。
+- **公告与提示音**：新公告会显示在主界面公告入口与屏幕顶部胶囊栏，可在「设置 → 系统」中关闭「接收推送公告」或「新公告通过胶囊栏显示」；公告提示音、私信提示音在「设置 → 系统」关闭，投递提示音在「设置 → 投递」或同步界面投递设置中关闭。
 
 详细解答见 [常见问题 FAQ](FAQ)。
 
@@ -64,7 +65,7 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 
 > Version note: the LANSyncBox Standard and Pro editions were merged into a single edition in R1.2.2.0; only LANSyncBox is maintained from then on, with no Standard / Pro split.
 
-> Documentation: the content of this documentation is in sync with release R1.2.7.0.
+> Documentation: the content of this documentation is in sync with release R1.2.8.0.
 
 > **Official website: [lansyncbox.com](https://lansyncbox.com)** — product overview, highlights, and the latest downloads.
 
@@ -102,6 +103,7 @@ A real-time LAN file synchronization tool. Devices on the same local network can
 - **A deleted file resurrects on other devices**: deletions are handled with tombstones and are never pulled back by reconciliation.
 - **Recovery from an interrupted sync**: the temporary file is kept and transfer resumes with an offset (up to 3 attempts), without starting over.
 - **Join requests are rejected**: usually caused by a mismatch in the sync logic version; please upgrade to the latest release.
+- **Announcements and sounds**: new announcements appear in the main-window announcement entry and the top capsule bar; turn off "Receive announcements" or "Show new announcements in the capsule bar" in Settings → System. Announcement and chat sounds are toggled in Settings → System, while delivery sound is toggled in Settings → Delivery or the delivery settings panel on the sync screen.
 
 See the [FAQ](FAQ) for detailed answers.
 

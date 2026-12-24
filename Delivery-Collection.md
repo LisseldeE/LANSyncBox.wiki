@@ -21,6 +21,7 @@
 - 投递独立于同步逻辑，不受权限与模式管控：只读端同样可以发起或接收投递；
 - 接收端必须在线，离线时无法送达；
 - 接收端主动取消会显示「已取消」，属正常行为，并非网络故障；
+- 出现新的投递提示时会播放简短提示音，约 1 秒冷却避免连续响铃；可在「设置 → 投递」或同步界面的投递设置面板中关闭「投递提示音」；
 - Linux 接收投递文件时会询问保存位置，该位置与同步目录无关。
 
 ## 二、收集模式
@@ -82,6 +83,7 @@ For permissions and modes, see the [Home](Home) page.
 - Delivery is independent of the sync logic and is not limited by permissions or modes: a read-only end can also initiate or receive deliveries;
 - The receiving end must be online; delivery cannot be received while it is offline;
 - "Cancelled" is the normal result of the receiver cancelling, not a network failure;
+- A short sound plays when a new delivery prompt appears, with a ~1-second cooldown to prevent repeated ringing; turn it off via "Delivery sound" in Settings → Delivery or in the delivery settings panel on the sync screen;
 - Linux receiving of delivered files prompts for a save location, unrelated to the sync folder.
 
 ## 2. Collection Mode

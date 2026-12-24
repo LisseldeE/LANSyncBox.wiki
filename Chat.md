@@ -20,6 +20,7 @@
 
 - 私信入口与对应端条目带未读徽标，单端计数超过 99 时显示 `99+`。
 - 「全部已读」可一键清除全部未读计数。
+- 收到新私信时会播放轻柔提示音，约 1 秒冷却避免连续响铃；可在「设置 → 系统」中关闭「私信提示音」。
 
 ## 四、存储与清理
 
@@ -55,6 +56,7 @@ Private chat is an **end-to-end one-to-one** private send within a room, support
 
 - The chat entry and the corresponding peer row carry an unread badge; a single peer's count above 99 shows as `99+`.
 - "Mark all read" clears all unread counts in one click.
+- A soft sound plays when a new private message arrives, with a ~1-second cooldown to prevent repeated ringing; turn it off via "Chat message sound" in Settings → System.
 
 ## 4. Storage & Cleanup
 

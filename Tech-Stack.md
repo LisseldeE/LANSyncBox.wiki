@@ -52,10 +52,10 @@ LANSyncBox/
 │   ├── main_window.py         # 主窗口
 │   ├── sync_window.py         # 同步界面（含投递胶囊）
 │   ├── chat_panel.py          # 私信面板（端到端私聊）
-│   ├── capsule_notification.py# 投递胶囊通知
+│   ├── capsule_notification.py# 通知胶囊（公告 / 投递）
 │   ├── file_list_widget.py    # 文件列表控件
 │   ├── perm_dialog.py         # 权限管理对话框
-│   ├── drop_zone.py           # 拖拽区
+│   ├── drop_zone.py           # 屏幕顶部快捷添加胶囊
 │   ├── storage_wizard.py      # 缓存位置向导（首次启动 / 设置页）
 │   └── ...                    # 其余对话框与控件
 │
@@ -65,6 +65,7 @@ LANSyncBox/
 │   ├── transfer_queue.py      # 传输队列
 │   ├── clean_queue.py         # 异步清理队列
 │   ├── nickname.py            # 端昵称派生（end_id → 可读昵称）
+│   ├── sound_effects.py       # 公告 / 投递 / 私信提示音（运行时合成）
 │   ├── storage_migration.py   # 缓存位置迁移（SyncFolder / db / updates / web-cache）
 │   └── global_hotkey.py       # 全局粘贴热键
 ```
@@ -76,9 +77,9 @@ LANSyncBox/
 ```python
 class Config:
     APP_NAME = "LANSyncBox"
-    APP_VERSION = "R1.2.7.0"
+    APP_VERSION = "R1.2.8.0"
     SYNC_LOGIC_VERSION = "26.11C3"   # 连接认证一致性校验依据
-    APP_SERIAL = "P2611.WH"
+    APP_SERIAL = "P2612.WH"
     PLATFORM = 'w'                  # 'w' / 'l' / 'm'，跨平台调试手动切换
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536             # 64KB
@@ -89,7 +90,7 @@ class Config:
     ROOM_CODE_LENGTH = 6
     SYNC_FOLDER_NAME = "SyncFolder"
     UPDATE_URL = "https://lansyncbox.com/version/lansyncboxpro"    # 文件名沿用旧名，旧客户端仍按此路径拉取
-    ANNOUNCEMENT_URL = "https://lansyncbox.com/announcement/lansyncbox"
+    ANNOUNCEMENT_URL = "https://lansyncbox.com/announcement/v1"
 ```
 
 ```python
@@ -524,6 +525,7 @@ LANSyncBox/
 │   ├── transfer_queue.py
 │   ├── clean_queue.py
 │   ├── nickname.py
+│   ├── sound_effects.py
 │   ├── storage_migration.py
 │   └── global_hotkey.py
 ```
@@ -535,7 +537,7 @@ LANSyncBox/
 ```python
 class Config:
     APP_NAME = "LANSyncBox"
-    APP_VERSION = "R1.2.7.0"
+    APP_VERSION = "R1.2.8.0"
     SYNC_LOGIC_VERSION = "26.11C3"   # consistency check on connect
     DEFAULT_PORT = 9527
     BUFFER_SIZE = 65536
